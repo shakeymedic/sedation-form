@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Procedural Sedation Record (RCEM) - Rich Text</title>
+    <title>Procedural Sedation Record (RCEM)</title>
     <link rel="stylesheet" href="tailwind.bundle.css">
     <link rel="stylesheet" href="fonts/inter.css">
     <link rel="stylesheet" href="style.css">
@@ -26,7 +26,8 @@
                 <img src="https://raw.githubusercontent.com/shakeymedic/wmem/main/emevidence_logo.png" alt="EM Evidence logo" width="44" height="44" style="height:44px;width:44px;flex-shrink:0;object-fit:contain" onerror="this.style.display='none'">
                 <div>
                     <h1 class="text-lg md:text-xl font-black text-slate-900 leading-none">Sedation Record</h1>
-                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">RCEM Best Practice 2022</p>
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">RCEM Procedural Sedation in the ED (Aug 2022)</p>
+                    <p class="text-[10px] text-slate-500">Educational aid to support, not replace, clinical judgement.</p>
                 </div>
             </div>
 
@@ -68,7 +69,8 @@
 
                 <div class="hidden print-header mb-6 text-center border-b-2 border-slate-800 pb-4">
                      <h1 class="text-3xl font-black text-slate-900">Procedural Sedation Record</h1>
-                     <p class="text-sm text-slate-500 font-bold">RCEM Best Practice Guidelines (2022)</p>
+                     <p class="text-sm text-slate-500 font-bold">RCEM Best Practice Guideline: Procedural Sedation in the Emergency Department (August 2022)</p>
+                     <p class="text-xs text-slate-500">Educational aid to support, not replace, clinical judgement.</p>
                 </div>
 
                 <form id="sedation-form" onsubmit="return false;">
@@ -419,7 +421,7 @@
                                             <tr>
                                                 <th class="px-3 py-2 text-left text-[10px] font-bold text-slate-600 uppercase">Time</th>
                                                 <th class="px-3 py-2 text-left text-[10px] font-bold text-slate-600 uppercase">Drug</th>
-                                                <th class="px-3 py-2 text-left text-[10px] font-bold text-slate-600 uppercase w-24">Dose (mg)</th>
+                                                <th class="px-3 py-2 text-left text-[10px] font-bold text-slate-600 uppercase w-24">Dose (mg; fentanyl mcg)</th>
                                                 <th class="px-3 py-2 text-left text-[10px] font-bold text-slate-600 uppercase">Given By</th>
                                                 <th class="px-3 py-2 w-8 no-print"></th>
                                             </tr>
@@ -570,7 +572,6 @@
                 </div>
                 <div class="text-right text-xs">
                     <p class="font-bold">Date: <span id="letter-date"></span></p>
-                    <p class="text-slate-500">Trust Ref: RCEM/SED/2022</p>
                 </div>
             </div>
 
@@ -630,7 +631,7 @@
             </div>
 
             <div class="mt-4 pt-4 border-t border-slate-200 text-xs text-slate-500">
-                <p>This advice sheet is based on RCEM Best Practice Guidelines (2022). If you have any non-urgent concerns, please contact your GP.</p>
+                <p>This advice sheet is based on the RCEM Best Practice Guideline: Procedural Sedation in the Emergency Department (August 2022). If you have any non-urgent concerns, please contact your GP.</p>
                 <p class="mt-4">Clinician Signature: __________________________</p>
             </div>
         </div>
