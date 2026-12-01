@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const dTime = inputVal.match(/\((.*?)\)/)?.[1]?.trim() || inputVal.trim();
                     const drugName = cells[1].textContent;
                     const drugDose = cells[2].textContent;
-                    log += `- ${dTime}: ${drugName} ${drugDose} mg<br>`;
+                    log += `- ${dTime}: ${drugName} ${drugDose} ${/fentanyl/i.test(drugName) ? 'mcg' : 'mg'}<br>`;
                 });
             } else {
                 log += `<span style="font-style:italic">No drugs recorded yet.</span><br>`;
@@ -563,7 +563,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let drug = e.target.dataset.drug;
         if(drug === 'Other') drug = await promptModal("Drug Name:");
         if(!drug) return;
-        const dose = await promptModal(`Dose for ${drug} (mg):`);
+        const dose = await promptModal(`Dose for ${drug} (${/fentanyl/i.test(drug) ? 'mcg' : 'mg'}):`);
         if(!dose) return;
         
         const tr = document.createElement('tr');
