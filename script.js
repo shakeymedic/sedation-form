@@ -457,9 +457,9 @@ document.addEventListener('DOMContentLoaded', () => {
         
         $('dose-output').innerHTML = `
             <p class="mb-1">${p_output}</p>
-            <p class="mb-1"><strong>Ketamine (Dissociative):</strong> ${k_diss_low}-${k_diss_high} mg (1-2 mg/kg IV)</p>
-            <p class="mb-1"><strong>Ketamine (Analgesia):</strong> ${k_analgesia_low}-${k_analgesia_high} mg (0.3-0.5 mg/kg IV)</p>
-            <p class="mb-1"><strong>Midazolam (Adjunct):</strong> ${m_initial_low}-${m_initial_high} mg (Initial 1-2 mg; max 2.5 mg single dose)</p>
+            <p class="mb-1"><strong>Ketamine (Dissociative):</strong> ${k_diss_low} mg (1 mg/kg IV over 30-60 s; repeat 0.25-0.5 mg/kg every 5-10 min)</p>
+            <p class="mb-1"><strong>Ketamine (Analgesia, sub-dissociative):</strong> ${k_analgesia_low} mg (0.3 mg/kg IV)</p>
+            <p class="mb-1"><strong>Midazolam (Adjunct):</strong> 1-2 mg IV over 1-2 min (max 2.5 mg single dose)</p>
             <p class="mb-1"><strong>Fentanyl (Adjunct):</strong> Up to ${f_initial_max_mcg} mcg (Up to 0.5 mcg/kg IV with sedatives)</p>
             <hr class="my-2 border-blue-200">
             <span class="text-xs text-slate-600">All doses are initial bolus ranges. Titrate slowly to effect.</span>
