@@ -47,8 +47,6 @@ input:focus, textarea:focus, select:focus { border-color: #2563eb; ring: 2px; bo
 .std-btn { 
     transition: all 0.1s; 
     border: 1px solid #cbd5e1; 
-    background-color: #f8fafc; 
-    color: #334155; 
     border-radius: 0.5rem;
     font-weight: 700;
     padding: 0.5rem 1rem;
@@ -58,7 +56,11 @@ input:focus, textarea:focus, select:focus { border-color: #2563eb; ring: 2px; bo
     font-size: 0.75rem;
     cursor: pointer;
 }
-.std-btn:hover { background-color: #e2e8f0; }
+/* Plain grey only where the button has no colour of its own (START/STOP must show green/red) */
+.std-btn:not([class*="bg-"]) { background-color: #f8fafc; }
+.std-btn:not([class*="bg-"]):hover { background-color: #e2e8f0; }
+.std-btn:not([class*="text-w"]):not([class*="text-blue"]):not([class*="text-green"]) { color: #334155; }
+.std-btn.bg-green-600, #copy-log-button.bg-green-600 { background-color: #15803d; }
 .std-btn:active { transform: translateY(1px); }
 
 .btn-primary { 
@@ -69,10 +71,9 @@ input:focus, textarea:focus, select:focus { border-color: #2563eb; ring: 2px; bo
 }
 .btn-primary:hover { background-color: #1d4ed8; }
 
+.drug-btn:not([class*="bg-"]) { background-color: white; }
 .drug-btn {
-    background-color: white;
-    border: 1px solid #cbd5e1;
-    color: #475569;
+    border-width: 1px;
     font-weight: 700;
     font-size: 0.75rem;
     padding: 0.5rem 0.75rem;
@@ -136,11 +137,51 @@ input[type="text"], input[type="number"], input[type="time"], select {
     backdrop-filter: blur(2px);
 }
 
+/* Small print is never under 12px */
+html .text-\[10px\] { font-size: 0.75rem; line-height: 1.15rem; }
+
+/* Keyboard focus on the button-style choices, whose real radio is visually hidden */
+.peer:focus-visible ~ div, .peer:focus-visible ~ span { outline: 3px solid #2563eb; outline-offset: 2px; border-radius: 0.25rem; }
+
+/* Record tables: each box wide enough for its reading, the table scrolls sideways if it must */
+#monitoring-log-body .obs-input { min-width: 3.4rem; padding: 0.5rem 0.2rem; }
+#monitoring-log-body td:nth-child(3) .obs-input { min-width: 5rem; }
+#monitoring-log-body select { min-width: 8rem; }
+.time-input { min-width: 4.8rem; padding: 0.5rem 0.3rem; }
+.time-input::-webkit-calendar-picker-indicator { display: none; }
+/* Units must read as written: mg and mcg, not MG and MCG */
+#custom-modal label { text-transform: none; }
+.row-remove { min-width: 2rem; min-height: 2rem; }
+
+/* Airway pictures: tap to enlarge */
+.zoom-button { flex-shrink: 0; width: 4rem; border: 1px solid #cbd5e1; border-radius: 0.25rem; background: white; cursor: zoom-in; }
+.zoom-button.zoomed { width: 100%; cursor: zoom-out; }
+.zoom-button img { width: 100%; height: auto; }
+div:has(> .zoom-button.zoomed) { flex-direction: column; }
+div:has(> .zoom-button.zoomed) > div { width: 100%; }
+
+.print-only { display: none; }
+
+/* Phones: only the "Jump to" bar stays pinned, so the header does not hide the form */
+@media screen and (max-width: 860px), screen and (max-height: 500px) {
+    header { display: contents; }
+    header > div { background-color: white; }
+    header .uppercase { text-transform: none; letter-spacing: normal; }
+    header h1 { white-space: nowrap; }
+    header > div:last-child { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid #cbd5e1; }
+    .scroll-mt-32 { scroll-margin-top: 3.5rem; }
+}
+
 /* --- PRINT STYLES --- */
 @media print {
     @page { margin: 0.5cm; size: A4 portrait; }
     body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .no-print { display: none !important; }
+    .print-only { display: block; font-weight: 700; margin: 0.5rem 0; }
+    .print-note { font-weight: 500; white-space: pre-wrap; }
+    .overflow-x-auto { overflow: visible !important; }
+    .sed-layout { display: block !important; }
+    #monitoring-log-body .obs-input, #monitoring-log-body td:nth-child(3) .obs-input, .time-input { min-width: 0; }
     
     body.printing-letter header, 
     body.printing-letter main,
