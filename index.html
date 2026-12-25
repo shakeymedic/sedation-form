@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Procedural Sedation Record (RCEM)</title>
+    <title>Procedural Sedation Record | EM Evidence</title>
     <link rel="stylesheet" href="tailwind.bundle.css">
     <link rel="stylesheet" href="fonts/inter.css">
     <link rel="stylesheet" href="style.css">
@@ -42,7 +42,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                 <img src="https://raw.githubusercontent.com/shakeymedic/wmem/main/emevidence_logo.png" alt="EM Evidence logo" width="44" height="44" style="height:44px;width:44px;flex-shrink:0;object-fit:contain" onerror="this.style.display='none'">
                 <div>
                     <h1 class="text-lg md:text-xl font-black text-slate-900 leading-none">Sedation Record</h1>
-                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">RCEM Procedural Sedation in the ED (Aug 2022)</p>
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Based on RCEM Procedural Sedation in the ED (Aug 2022)</p>
                     <p class="text-[10px] text-slate-500">Educational aid to support, not replace, clinical judgement.</p>
                 </div>
             </div>
@@ -85,7 +85,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
 
                 <div class="hidden print-header mb-6 text-center border-b-2 border-slate-800 pb-4">
                      <h1 class="text-3xl font-black text-slate-900">Procedural Sedation Record</h1>
-                     <p class="text-sm text-slate-500 font-bold">RCEM Best Practice Guideline: Procedural Sedation in the Emergency Department (August 2022)</p>
+                     <p class="text-sm text-slate-500 font-bold">Based on RCEM Best Practice Guideline: Procedural Sedation in the Emergency Department (August 2022)</p>
                      <p class="text-xs text-slate-500">Educational aid to support, not replace, clinical judgement.</p>
                 </div>
 
@@ -95,6 +95,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
 
                         <div id="sec-patient" class="section-card border-l-[8px] border-l-blue-600 scroll-mt-32"> 
                             <div class="section-title text-blue-800">1. Patient & Procedure</div>
+                            <p id="storage-note" class="no-print text-xs text-slate-600 mb-3">Kept in this browser tab only and never sent anywhere. It is cleared when you close the tab, so copy or print the record first.</p>
                             
                             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                                 <div class="md:col-span-4 bg-yellow-50 p-2 border border-yellow-200 rounded mb-2 flex items-center gap-3">
@@ -157,7 +158,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                     <label class="text-blue-900 font-black">Estimated Dose Guide (Adults)</label>
                                     <label class="flex items-center gap-2 cursor-pointer">
                                         <input type="checkbox" id="frail-elderly" class="rounded text-blue-600 border-blue-400">
-                                        <span class="text-xs text-blue-800 font-bold">Frail / >65?</span>
+                                        <span class="text-xs text-blue-800 font-bold">Frail / over 65?</span>
                                     </label>
                                 </div>
                                 <button type="button" id="calculate-doses-button" class="w-full std-btn bg-white border-blue-300 text-blue-700 hover:bg-blue-100">
@@ -178,14 +179,14 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                         <div class="flex items-center justify-between">
                                             <span class="text-sm font-bold text-slate-700">Does patient have capacity?</span>
                                             <div class="flex bg-white rounded p-1 border border-slate-300">
-                                                <label class="cursor-pointer px-3 py-1"><input type="radio" name="capacity" value="Yes" checked class="hidden peer"><span class="text-xs font-bold text-slate-400 peer-checked:text-blue-600 peer-checked:underline">Yes</span></label>
-                                                <label class="cursor-pointer px-3 py-1"><input type="radio" name="capacity" value="No" class="hidden peer"><span class="text-xs font-bold text-slate-400 peer-checked:text-red-600 peer-checked:underline">No</span></label>
+                                                <label class="cursor-pointer px-3 py-1"><input type="radio" name="capacity" value="Yes" class="sr-only peer"><span class="text-xs font-bold text-slate-400 peer-checked:text-blue-600 peer-checked:underline">Yes</span></label>
+                                                <label class="cursor-pointer px-3 py-1"><input type="radio" name="capacity" value="No" class="sr-only peer"><span class="text-xs font-bold text-slate-400 peer-checked:text-red-600 peer-checked:underline">No</span></label>
                                             </div>
                                         </div>
                                         
                                         <div id="capacity-no-options" class="hidden pl-4 border-l-4 border-red-300 ml-1 bg-red-50 p-2 rounded-r">
                                              <label class="flex items-center gap-2 font-bold cursor-pointer text-xs mb-1"><input type="radio" name="consent-type" value="Best Interests" class="rounded text-red-600 border-red-400"> Best Interests Form Completed</label>
-                                             <label class="flex items-center gap-2 font-bold cursor-pointer text-xs"><input type="radio" name="consent-type" value="Emergency" class="rounded text-red-600 border-red-400"> Emergency Doctrine</label>
+                                             <label class="flex items-center gap-2 font-bold cursor-pointer text-xs"><input type="radio" name="consent-type" value="Emergency" class="rounded text-red-600 border-red-400"> Emergency treatment in best interests (MCA 2005)</label>
                                         </div>
 
                                         <div id="capacity-yes-options" class="pl-0">
@@ -202,22 +203,22 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                 </div>
 
                                 <div class="sub-card mt-0 border-slate-300">
-                                    <label class="border-b border-slate-200 pb-1 mb-2">Risk Discussion & Frequency (RCEM)</label>
+                                    <label class="border-b border-slate-200 pb-1 mb-2">Risk Discussion & Approximate Frequency</label>
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 px-2">
                                         <div>
-                                            <span class="text-[10px] font-black text-slate-500 uppercase mb-1 block">Common (>1 in 100)</span>
+                                            <span class="text-[10px] font-black text-slate-500 uppercase mb-1 block">More common</span>
                                             <div class="space-y-1">
-                                                <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-nausea" type="checkbox" class="rounded border-slate-400"> Nausea / Vomiting</label>
+                                                <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-nausea" type="checkbox" class="rounded border-slate-400"> Nausea / vomiting (vomiting ~1 in 60; ketamine ~1 in 6)</label>
                                                 <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-drowsy" type="checkbox" class="rounded border-slate-400"> Drowsiness / Ataxia</label>
-                                                <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-hypotension" type="checkbox" class="rounded border-slate-400"> Hypotension (~1 in 50)</label>
-                                                <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-resp-depress" type="checkbox" class="rounded border-slate-400"> Resp. Depression/Hypoxia (~1 in 50)</label>
+                                                <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-hypotension" type="checkbox" class="rounded border-slate-400"> Hypotension (~1 in 65)</label>
+                                                <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-resp-depress" type="checkbox" class="rounded border-slate-400"> Resp. depression / hypoxia (~1 in 25)</label>
                                             </div>
                                         </div>
                                         <div>
-                                            <span class="text-[10px] font-black text-red-700 uppercase mb-1 block">Rare (~1 in 1000)</span>
+                                            <span class="text-[10px] font-black text-red-700 uppercase mb-1 block">Rare but serious</span>
                                             <div class="space-y-1">
-                                                <label class="flex items-center gap-2 font-bold text-xs text-red-900"><input id="risk-laryngospasm" type="checkbox" class="rounded border-red-300"> Laryngospasm (1:1000)</label>
-                                                <label class="flex items-center gap-2 font-bold text-xs text-red-900"><input id="risk-aspiration" type="checkbox" class="rounded border-red-300"> Aspiration (1:1000 - 1:3000)</label>
+                                                <label class="flex items-center gap-2 font-bold text-xs text-red-900"><input id="risk-laryngospasm" type="checkbox" class="rounded border-red-300"> Laryngospasm (1 case in 883 sedations)</label>
+                                                <label class="flex items-center gap-2 font-bold text-xs text-red-900"><input id="risk-aspiration" type="checkbox" class="rounded border-red-300"> Aspiration (1 case in 2,370 sedations)</label>
                                                 <label class="flex items-center gap-2 font-bold text-xs text-red-900"><input id="risk-allergy" type="checkbox" class="rounded border-red-300"> Anaphylaxis</label>
                                             </div>
                                         </div>
@@ -226,8 +227,9 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                             <div class="flex flex-wrap gap-4">
                                                 <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-failure" type="checkbox" class="rounded border-slate-400"> Failure of Procedure (May need GA)</label>
                                                 <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-treatment" type="checkbox" class="rounded border-slate-400"> Need for further treatment / admission</label>
-                                                <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-emergence" type="checkbox" class="rounded border-slate-400"> Emergence Reaction (Ketamine)</label>
+                                                <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-emergence" type="checkbox" class="rounded border-slate-400"> Emergence reaction / agitation (ketamine ~1 in 6)</label>
                                             </div>
+                                            <p class="text-xs text-slate-600 mt-2">Figures: adults sedated in emergency departments, <a class="underline" href="https://doi.org/10.1111/acem.12875" target="_blank" rel="noopener">Bellolio et al. 2016</a> (9,652 sedations).</p>
                                         </div>
                                     </div>
                                 </div>
@@ -246,7 +248,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                         <div class="border-r md:border-slate-200 pr-2">
                                             <span class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Mallampati Score</span>
                                             <div class="flex items-start gap-2">
-                                                 <img src="images/Mallampati.jpg" alt="Mallampati" class="w-16 h-auto object-contain border rounded cursor-pointer hover:scale-150 transition origin-top-left bg-white">
+                                                 <button type="button" class="zoom-button" aria-expanded="false" aria-label="Enlarge the Mallampati classes picture"><img src="images/Mallampati.jpg" alt="Mallampati classes"></button>
                                                  <div class="flex-1 grid grid-cols-2 gap-1">
                                                      <label class="cursor-pointer text-center"><input type="radio" name="airway-mallampati" value="I" class="sr-only peer"><div class="px-2 py-1 border border-slate-300 rounded text-xs peer-checked:bg-blue-600 peer-checked:text-white transition">Class I</div></label>
                                                      <label class="cursor-pointer text-center"><input type="radio" name="airway-mallampati" value="II" class="sr-only peer"><div class="px-2 py-1 border border-slate-300 rounded text-xs peer-checked:bg-blue-600 peer-checked:text-white transition">Class II</div></label>
@@ -259,7 +261,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                         <div>
                                             <span class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Upper Lip Bite Test</span>
                                             <div class="flex items-start gap-2">
-                                                 <img src="images/upperlipbitetest.png" alt="ULBT" class="w-16 h-auto object-contain border rounded cursor-pointer hover:scale-150 transition origin-top-left bg-white">
+                                                 <button type="button" class="zoom-button" aria-expanded="false" aria-label="Enlarge the upper lip bite test classes picture"><img src="images/upperlipbitetest.png" alt="Upper lip bite test classes"></button>
                                                  <div class="flex-1 grid grid-cols-1 gap-1">
                                                      <label class="cursor-pointer"><input type="radio" name="airway-ulbt" value="1" class="sr-only peer"><div class="px-2 py-1 border border-slate-300 rounded text-xs peer-checked:bg-blue-600 peer-checked:text-white transition text-center">Class 1 (Lower incisors bite upper lip)</div></label>
                                                      <label class="cursor-pointer"><input type="radio" name="airway-ulbt" value="2" class="sr-only peer"><div class="px-2 py-1 border border-slate-300 rounded text-xs peer-checked:bg-blue-600 peer-checked:text-white transition text-center">Class 2 (Can bite mucosa only)</div></label>
@@ -326,6 +328,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                 <div>
                                     <label>Target Level</label>
                                     <select id="plan-target" aria-label="Target sedation level" class="border-slate-400 rounded-md">
+                                        <option value="">Choose...</option>
                                         <option>Minimal (Anxiolysis)</option>
                                         <option>Moderate (Conscious)</option>
                                         <option>Deep</option>
@@ -386,13 +389,16 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                 <button type="button" id="complications-guide-button" class="text-[10px] bg-slate-200 px-2 py-1 rounded hover:bg-slate-300 no-print">Guide</button>
                             </div>
                             
-                            <div id="complications-guide-content" class="hidden mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded text-xs">
+                            <div id="complications-guide-content" class="no-print hidden mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded text-xs">
                                  <strong class="block mb-1 text-sm text-yellow-900">Quick Reference - Adverse Events & Intervention (TROOPS/SIVA):</strong>
                                  <ul class="list-disc ml-4 space-y-1 text-slate-700">
                                     <li><strong>Apnoea:</strong> Stimulate/Airway/BVM.</li>
-                                    <li><strong>Laryngospasm:</strong> 100% O₂ / Jaw Thrust (Larson's) / Suxamethonium if refractory.</li>
+                                    <li><strong>Laryngospasm:</strong> 100% O₂ / jaw thrust with firm pressure in the notch behind the ear lobe (Larson's manoeuvre) / suxamethonium if refractory.</li>
                                     <li><strong>Hypotension:</strong> IV Fluids / Vasoactive drugs (e.g., Metaraminol).</li>
                                     <li><strong>Agitation:</strong> Reassurance / Benzodiazepine.</li>
+                                    <li><strong>Opioid reversal (adult):</strong> naloxone 100-200 mcg IV every 1-2 min, titrated to breathing. Lasts about 20 min.</li>
+                                    <li><strong>Benzodiazepine reversal (adult):</strong> flumazenil 100-200 mcg IV over 15 s, every minute, max 1 mg. Caution with long-term benzodiazepine use.</li>
+                                    <li><strong>After any reversal agent:</strong> watch for re-sedation; wait at least 2 hours before discharge.</li>
                                  </ul>
                             </div>
 
@@ -422,6 +428,8 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                 </div>
                             </div>
 
+                            <p id="print-times" class="print-only"></p>
+
                             <div class="mb-6">
                                 <label class="mb-2 block">Drug Administration</label>
                                 <div id="drug-admin-container" class="flex flex-wrap gap-2 mb-3 no-print">
@@ -429,6 +437,8 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                     <button type="button" class="drug-btn text-orange-700 border-orange-200 bg-orange-50" data-drug="Ketamine">Ketamine</button>
                                     <button type="button" class="drug-btn text-blue-700 border-blue-200 bg-blue-50" data-drug="Midazolam">Midazolam</button>
                                     <button type="button" class="drug-btn text-purple-700 border-purple-200 bg-purple-50" data-drug="Fentanyl">Fentanyl</button>
+                                    <button type="button" class="drug-btn" data-drug="Naloxone">Naloxone</button>
+                                    <button type="button" class="drug-btn" data-drug="Flumazenil">Flumazenil</button>
                                     <button type="button" class="drug-btn" data-drug="Other">Other</button>
                                 </div>
                                 <div class="overflow-x-auto border-2 border-slate-300 rounded-lg" tabindex="0" role="region" aria-label="Table, scroll sideways to see more">
@@ -437,7 +447,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                             <tr>
                                                 <th class="px-3 py-2 text-left text-[10px] font-bold text-slate-600 uppercase">Time</th>
                                                 <th class="px-3 py-2 text-left text-[10px] font-bold text-slate-600 uppercase">Drug</th>
-                                                <th class="px-3 py-2 text-left text-[10px] font-bold text-slate-600 uppercase w-24">Dose (mg; fentanyl mcg)</th>
+                                                <th class="px-3 py-2 text-left text-[10px] font-bold text-slate-600 uppercase w-24">Dose</th>
                                                 <th class="px-3 py-2 text-left text-[10px] font-bold text-slate-600 uppercase">Given By</th>
                                                 <th class="px-3 py-2 w-8 no-print"></th>
                                             </tr>
@@ -453,9 +463,9 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                     <button type="button" id="add-obs-button" class="std-btn py-1 text-xs bg-green-50 text-green-700 border-green-200 hover:bg-green-100 no-print">+ Add Obs</button>
                                  </div>
                                  
-                                 <div id="obs-toast" class="hidden bg-yellow-100 text-yellow-800 p-2 rounded mb-2 text-xs flex justify-between items-center border border-yellow-300">
-                                    <span>&#9200; <strong>5 Minute Alert</strong></span>
-                                    <button id="dismiss-toast-button" class="font-bold underline">OK</button>
+                                 <div id="obs-toast" role="alert" class="hidden bg-yellow-100 text-yellow-800 p-2 rounded mb-2 text-xs flex justify-between items-center border border-yellow-300">
+                                    <span>&#9200; <strong>5 minute observations due</strong></span>
+                                    <button type="button" id="dismiss-toast-button" class="font-bold underline">OK</button>
                                  </div>
 
                                  <div class="overflow-x-auto border-2 border-slate-300 rounded-lg" tabindex="0" role="region" aria-label="Table, scroll sideways to see more">
@@ -479,12 +489,14 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                             
                             <div class="mt-4 bg-red-50 border border-red-200 p-3 rounded-lg">
                                 <label class="text-red-900">Complications & Interventions</label>
-                                <textarea id="complications-notes" rows="2" placeholder="Describe any adverse events, what happened, and what was done..." class="w-full p-2 border border-red-300 rounded-md text-sm font-medium bg-white"></textarea>
+                                <textarea id="complications-notes" rows="2" placeholder="Describe any adverse events, what happened, and what was done..." class="no-print w-full p-2 border border-red-300 rounded-md text-sm font-medium bg-white"></textarea>
+                                <p class="print-only print-note" data-for="complications-notes"></p>
                             </div>
 
                             <div class="mt-4">
                                 <label>General Notes <span class="text-xs font-normal text-slate-500">(Consider TROOPS Intermediate/Sentinel reporting)</span></label>
-                                <textarea id="general-notes" aria-label="General notes" rows="4" class="w-full p-2 border border-slate-400 rounded-md text-sm font-medium"></textarea>
+                                <textarea id="general-notes" aria-label="General notes" rows="4" class="no-print w-full p-2 border border-slate-400 rounded-md text-sm font-medium"></textarea>
+                                <p class="print-only print-note" data-for="general-notes"></p>
                             </div>
                         </div>
 
@@ -509,12 +521,12 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                         <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="dc-home" class="rounded text-blue-600 border-slate-400"> Appropriate care available at home</label>
                                         <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="dc-reversal-time" class="rounded text-red-600 border-red-400"> 2 hours elapsed since use of reversal agent</label>
                                     </div>
-                                    <label class="mt-4 pt-2 border-t border-slate-200 block text-xs font-bold text-slate-500">Post-Discharge Instructions Given (48h)</label>
+                                    <label class="mt-4 pt-2 border-t border-slate-200 block text-xs font-bold text-slate-500">Post-Discharge Instructions Given</label>
                                     <div class="space-y-1 mt-1 text-sm text-slate-700">
-                                        <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="di-drive" class="rounded text-purple-600 border-slate-400"> No driving / operating heavy machinery</label>
-                                        <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="di-adult" class="rounded text-purple-600 border-slate-400"> Accompanied home by responsible person / 24h care</label>
-                                        <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="di-alcohol" class="rounded text-purple-600 border-slate-400"> No alcohol / avoid strenuous exercise</label>
-                                        <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="di-decisions" class="rounded text-purple-600 border-slate-400"> No legal decisions or document signing</label>
+                                        <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="di-drive" class="rounded text-purple-600 border-slate-400"> No driving / operating heavy machinery for 48 hours</label>
+                                        <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="di-adult" class="rounded text-purple-600 border-slate-400"> Accompanied home; responsible adult with them for 24 hours</label>
+                                        <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="di-alcohol" class="rounded text-purple-600 border-slate-400"> No alcohol for 24 hours / avoid strenuous exercise</label>
+                                        <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="di-decisions" class="rounded text-purple-600 border-slate-400"> No legal decisions or document signing for 24 hours</label>
                                     </div>
                                 </div>
                                 
@@ -536,7 +548,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                     </div>
                                 </div>
                                 
-                                <button type="button" id="create-discharge-letter-btn" class="w-full std-btn bg-purple-600 text-white border-purple-800 hover:bg-purple-700 py-3 text-sm shadow-md">
+                                <button type="button" id="create-discharge-letter-btn" class="no-print w-full std-btn bg-purple-600 text-white border-purple-800 hover:bg-purple-700 py-3 text-sm shadow-md">
                                     📝 Create Patient Discharge Letter (Print)
                                 </button>
                             </div>
@@ -556,6 +568,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                 Copy Rich Text
                             </button>
                         </div>
+                        <p class="text-xs text-slate-600 mb-2">Rebuilt each time the form changes, so make any edits here last.</p>
                         <div id="epr-log-output" class="rich-output focus:ring-2 ring-blue-500 ring-offset-2" contenteditable="true">
                             </div>
                     </div>
@@ -600,20 +613,20 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
             <p class="mb-2 text-sm font-bold">Dear Patient,</p>
             <p class="mb-4 text-sm text-slate-800">
                 Today you received the following medication(s): <span id="letter-drugs-given" class="font-bold"></span>.
-                These medicines make you sleepy and relaxed. Even if you feel wide awake now, the medication can stay in your body for up to 24 hours and may affect your judgement, memory, and coordination.
+                Sedation medicines make you sleepy and relaxed. Even if you feel wide awake now, the medication can affect your judgement, memory and coordination for up to 24 hours, and your reactions may be slower for up to 48 hours.
             </p>
 
             <div class="bg-blue-50 border-l-4 border-blue-600 p-3 mb-4">
-                <h3 class="font-bold text-blue-900 mb-1 uppercase text-sm">⚠️ The 24-Hour Safety Rules</h3>
+                <h3 class="font-bold text-blue-900 mb-1 uppercase text-sm">⚠️ Safety Rules</h3>
                 
                 <div class="mb-2 text-sm font-semibold text-blue-800">
                     <p>You received sedation at <span id="letter-time-start" class="border-b border-blue-400 border-dotted font-bold"></span> on <span id="letter-date-start" class="border-b border-blue-400 border-dotted font-bold"></span>.</p>
                     
+                    <p class="mt-2 text-slate-900">You <strong class="text-red-600 text-base">MUST NOT</strong> drive, ride a bicycle or motorcycle, or operate machinery until <span id="letter-drive-time-end" class="font-black bg-yellow-200 px-1 rounded"></span> on <span id="letter-drive-date-end" class="font-black bg-yellow-200 px-1 rounded"></span> (48 hours later).</p>
                     <p class="mt-2 text-slate-900">For your safety, you <strong class="text-red-600 text-base">MUST NOT</strong> do any of the following until <span id="letter-time-end" class="font-black bg-yellow-200 px-1 rounded"></span> on <span id="letter-date-end" class="font-black bg-yellow-200 px-1 rounded"></span> (24 hours later):</p>
                 </div>
 
                 <ul class="list-disc ml-5 space-y-1 text-sm text-slate-900 font-bold">
-                    <li>Drive a car, ride a bicycle, or operate any machinery.</li>
                     <li>Drink alcohol or take sleeping tablets.</li>
                     <li>Sign legal documents or make important financial decisions.</li>
                     <li>Cook or use sharp implements/kettles without supervision (risk of burns/injury).</li>
@@ -660,11 +673,21 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
     </div>
 
     <div id="custom-modal-backdrop" class="fixed inset-0 hidden items-center justify-center z-50">
-        <div id="custom-modal" class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm mx-4 transform transition-all scale-95 opacity-0 border border-slate-200">
+        <div id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-label" class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm mx-4 transform transition-all scale-95 opacity-0 border border-slate-200">
             <h3 id="custom-modal-title" class="text-lg font-black text-slate-900 mb-4">Input</h3>
             <div>
-                <label id="custom-modal-label" class="block text-sm font-bold text-slate-600 mb-2">Value:</label>
+                <label id="custom-modal-label" for="custom-modal-input" class="block text-sm font-bold text-slate-600 mb-2">Value:</label>
                 <input type="text" id="custom-modal-input" class="w-full rounded-md border-slate-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 p-3 text-lg font-bold">
+                <p id="custom-modal-error" role="alert" class="hidden text-red-700 text-sm font-bold mt-2">Enter the dose as a number, for example 40 or 0.5.</p>
+                <div id="custom-modal-unit-row" class="hidden mt-3">
+                    <label for="custom-modal-unit">Unit</label>
+                    <select id="custom-modal-unit">
+                        <option value="mg">mg</option>
+                        <option value="mcg">mcg (micrograms)</option>
+                        <option value="g">g</option>
+                        <option value="mL">mL</option>
+                    </select>
+                </div>
             </div>
             <div class="mt-6 flex gap-3">
                 <button id="custom-modal-ok" class="flex-1 btn-primary py-2 rounded-lg font-bold">OK</button>

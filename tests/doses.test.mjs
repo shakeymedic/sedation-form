@@ -1,8 +1,8 @@
 // Checks the dose guide and the drug totals on the sedation record, on the website
 // (index.html) and the SharePoint copy (index-standalone.html). Doses are the ones the tool
-// shows, which it takes from RCEM Procedural Sedation in the ED (Aug 2022): propofol 0.5 to 1 mg/kg (0.25 to
-// 0.5 mg/kg frail), ketamine 1 mg/kg dissociative or 0.3 mg/kg analgesic, fentanyl up to
-// 0.5 micrograms/kg, midazolam 1 to 2 mg.
+// shows, which it takes from RCEM Procedural Sedation in the ED (Aug 2022): propofol 0.5 to 1 mg/kg,
+// ketamine 1 mg/kg dissociative or 0.3 mg/kg analgesic, fentanyl up to 0.5 micrograms/kg, midazolam
+// 1 to 2 mg; elderly or frail: propofol 10 to 20 mg, ketamine 10 to 30 mg, midazolam 0.5 mg.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage, closeBrowser, set, text } from './helpers.mjs';
@@ -33,17 +33,41 @@ for (const file of ['index.html', 'index-standalone.html']) {
 
     test(`${file}: 70 kg adult`, async () => {
         const [, out] = await doses(file, 70);
-        assert.match(out, /Propofol \(Adult\): 35-70 mg \(0\.5-1\.0 mg\/kg IV\)/);
-        assert.match(out, /Ketamine \(Dissociative\): 70 mg \(1 mg\/kg/);
-        assert.match(out, /Ketamine \(Analgesia, sub-dissociative\): 21\.0 mg \(0\.3 mg\/kg/);
-        assert.match(out, /Midazolam \(Adjunct\): 1-2 mg/);
-        assert.match(out, /Fentanyl \(Adjunct\): Up to 35 mcg \(Up to 0\.5 mcg\/kg/);
+        assert.match(out, /Adult starting doses, 70 kg/);
+        assert.match(out, /Propofol: 35-70 mg IV \(0\.5-1 mg\/kg\); repeat 35 mg/);
+        assert.match(out, /Ketamine \(dissociative\): 70 mg IV over 30-60 s \(1 mg\/kg\); repeat 18-35 mg/);
+        assert.match(out, /Ketamine \(analgesia, sub-dissociative\): 21 mg IV \(0\.3 mg\/kg\)/);
+        assert.match(out, /Midazolam: 1-2 mg IV/);
+        assert.match(out, /Fentanyl: up to 35 mcg IV \(0\.5 mcg\/kg\)/);
     });
 
-    test(`${file}: frail or elderly halves the propofol range`, async () => {
-        const [, out] = await doses(file, 60, true);
-        assert.match(out, /Propofol \(Frail\/Elderly\): 15-30 mg \(0\.25-0\.5 mg\/kg IV\)/);
-        assert.doesNotMatch(out, /Propofol \(Adult\)/);
+    const elderlyDoses = (out) => {
+        assert.match(out, /Elderly \/ frail starting doses/);
+        assert.match(out, /Propofol: 10-20 mg IV, given slowly/);
+        assert.match(out, /Ketamine \(dissociative\): 10-30 mg IV/);
+        assert.match(out, /Midazolam: 0\.5 mg IV/);
+    };
+
+    test(`${file}: frail tick box gives the RCEM elderly doses`, async () => {
+        const [, out] = await doses(file, 100, true);
+        elderlyDoses(out);
+    });
+
+    test(`${file}: doses follow the age and weight after they are first shown`, async () => {
+        const [p] = await doses(file, 70);
+        await set(p, '#weight', 50);
+        assert.match(await text(p, '#dose-output'), /Propofol: 25-50 mg/);
+        await set(p, '#age', 80);
+        elderlyDoses(await text(p, '#dose-output'));
+        for (const age of [6, 15]) {
+            await set(p, '#age', age);
+            const out = await text(p, '#dose-output');
+            assert.match(out, /No doses shown/);
+            assert.doesNotMatch(out, /\d mg/);
+        }
+        await set(p, '#age', 30);
+        await set(p, '#weight', 700);
+        assert.match(await text(p, '#dose-output'), /Check the weight/);
     });
 
     test(`${file}: no weight, no doses`, async () => {
@@ -61,7 +85,7 @@ for (const file of ['index.html', 'index-standalone.html']) {
         await give(p, 'Propofol', 20);
         await set(p, '#weight', 70); // any edit refreshes the record
         const log = await text(p, '#epr-log-output');
-        assert.match(log, /Total Drugs: Fentanyl 50mcg, Propofol 60mg/);
+        assert.match(log, /Total Drugs: Fentanyl 50 mcg, Propofol 60 mg/);
         assert.match(log, /Fentanyl 25 mcg/);
         assert.match(log, /Propofol 40 mg/);
     });

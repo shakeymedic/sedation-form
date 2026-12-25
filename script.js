@@ -1,11 +1,16 @@
-// Safe storage: uses localStorage when available, falls back to in-memory
+// The record is kept in this browser tab only (sessionStorage): it survives a refresh and is
+// cleared when the tab is closed, so the next person at a shared computer does not see it.
+// Sandboxed frames such as SharePoint block storage; there it is held in memory instead.
+const STORAGE_KEY = 'sedation_record_v2';
+let storageWorks = true;
 const _storage = (() => {
     const mem = {};
     try {
-        localStorage.setItem('__test__', '1');
-        localStorage.removeItem('__test__');
-        return localStorage;
+        sessionStorage.setItem('__test__', '1');
+        sessionStorage.removeItem('__test__');
+        return sessionStorage;
     } catch(e) {
+        storageWorks = false;
         return {
             getItem: k => mem[k] !== undefined ? mem[k] : null,
             setItem: (k, v) => { mem[k] = String(v); },
@@ -13,6 +18,8 @@ const _storage = (() => {
         };
     }
 })();
+// Earlier versions left the patient's name and date of birth in localStorage. Remove them.
+try { localStorage.removeItem('sedation_record_data'); } catch(e) { /* storage blocked */ }
 
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
@@ -24,76 +31,72 @@ document.addEventListener('DOMContentLoaded', () => {
     let secondsElapsed = 0;
     let timerStartTime = 0;
     
+    // Drugs and observations are held as data and drawn from it, so nothing typed is lost on a refresh.
+    let drugs = [];        // { time, name, dose, unit, by }
+    let observations = []; // { label, time, hr, bp, spo2, rr, etco2, score }
+    const eventTimes = { 'procedure-start': '', 'procedure-end': '', 'patient-awake': '' };
+    let unsavedWork = false; // true when a record has changed since it was last copied or printed
+
+    const nowTime = () => new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const NOT_RECORDED = 'Not recorded';
+    const rec = (id) => esc(val(id).trim()) || NOT_RECORDED;
+
     // --- Persistence (Auto-Save) Logic ---
     function saveState() {
-        const data = {};
-        document.querySelectorAll('input, textarea, select').forEach(el => {
-            if (el.type === 'checkbox' || el.type === 'radio') {
-                if (el.checked) data[el.id || el.name + ':' + el.value] = true;
+        const fields = {};
+        document.querySelectorAll('#sedation-form input, #sedation-form textarea, #sedation-form select').forEach(el => {
+            if (el.closest('#drug-table-body, #monitoring-log-body')) return;
+            if (el.type === 'radio') {
+                if (el.checked) fields[el.name + ':' + el.value] = true;
+            } else if (el.type === 'checkbox') {
+                if (el.checked) fields[el.id] = true;
             } else if (el.id) {
-                data[el.id] = el.value;
+                fields[el.id] = el.value;
             }
         });
-        data['drug-table-html'] = $('drug-table-body').innerHTML;
-        data['obs-table-html'] = $('monitoring-log-body').innerHTML;
-        data['dose-output-html'] = $('dose-output').innerHTML;
-        data['dose-output-visible'] = !$('dose-output').classList.contains('hidden');
-        
-        data['timer-display'] = $('timer-display').textContent;
-        data['seconds-elapsed'] = secondsElapsed;
-        data['timer-running'] = !!sedationInterval;
-        data['btn-start-text'] = $('procedure-start-output').textContent;
-        data['btn-end-text'] = $('procedure-end-output').textContent;
-        data['btn-awake-text'] = $('patient-awake-output').textContent;
-        
-        _storage.setItem('sedation_record_data', JSON.stringify(data));
+        try {
+            _storage.setItem(STORAGE_KEY, JSON.stringify({
+                fields, drugs, observations, eventTimes, secondsElapsed, timerStartTime,
+                timerRunning: !!sedationInterval,
+                dosesShown: !$('dose-output').classList.contains('hidden')
+            }));
+        } catch (e) { console.error('Save error', e); }
+        unsavedWork = true;
         generateEPRLog();
     }
 
     function loadState() {
-        const saved = _storage.getItem('sedation_record_data');
-        if (!saved) { generateEPRLog(); return; } 
-        
-        try {
-            const data = JSON.parse(saved);
-            document.querySelectorAll('input, textarea, select').forEach(el => {
-                if (el.type === 'checkbox') {
-                    if (data[el.id]) el.checked = true;
-                } else if (el.type === 'radio') {
-                    if (data[el.name + ':' + el.value]) el.checked = true;
-                } else if (el.id && data[el.id] !== undefined) {
-                    el.value = data[el.id];
+        const saved = _storage.getItem(STORAGE_KEY);
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                document.querySelectorAll('#sedation-form input, #sedation-form textarea, #sedation-form select').forEach(el => {
+                    if (el.type === 'radio') el.checked = !!data.fields[el.name + ':' + el.value];
+                    else if (el.type === 'checkbox') el.checked = !!data.fields[el.id];
+                    else if (el.id && data.fields[el.id] !== undefined) el.value = data.fields[el.id];
+                });
+                drugs = data.drugs || [];
+                observations = data.observations || [];
+                Object.assign(eventTimes, data.eventTimes);
+                secondsElapsed = data.secondsElapsed || 0;
+                if (data.dosesShown) showDoses();
+                if (data.timerRunning) {
+                    timerStartTime = data.timerStartTime;
+                    secondsElapsed = Math.floor((Date.now() - timerStartTime) / 1000);
+                    runTimer();
                 }
-            });
-
-            if(data['drug-table-html']) $('drug-table-body').innerHTML = data['drug-table-html'];
-            if(data['obs-table-html']) $('monitoring-log-body').innerHTML = data['obs-table-html'];
-            if(data['dose-output-html']) $('dose-output').innerHTML = data['dose-output-html'];
-            if(data['dose-output-visible']) $('dose-output').classList.remove('hidden');
-
-            if(data['timer-display']) $('timer-display').textContent = data['timer-display'];
-            if(data['seconds-elapsed']) secondsElapsed = parseInt(data['seconds-elapsed']);
-            
-            if(data['btn-start-text']) {
-                $('procedure-start-output').textContent = data['btn-start-text'];
-                $('procedure-start-button').classList.add('opacity-50', 'cursor-not-allowed');
-                $('procedure-start-button').disabled = true;
-            }
-            if(data['btn-end-text']) {
-                $('procedure-end-output').textContent = data['btn-end-text'];
-                $('procedure-end-button').classList.add('opacity-50', 'cursor-not-allowed');
-                $('procedure-end-button').disabled = true;
-            }
-            if(data['btn-awake-text']) {
-                $('patient-awake-output').textContent = data['btn-awake-text'];
-                $('patient-awake-button').classList.add('opacity-50', 'cursor-not-allowed');
-                $('patient-awake-button').disabled = true;
-            }
-
-            toggleCapacity();
-            checkAsaAlert(); // Check on load
-            generateEPRLog();
-        } catch (e) { console.error("Load Error", e); }
+                unsavedWork = drugs.length > 0 || observations.length > 0;
+            } catch (e) { console.error("Load Error", e); }
+        }
+        showTimer();
+        showEventTimes();
+        renderDrugs();
+        renderObservations();
+        toggleCapacity();
+        checkAsaAlert();
+        fitTextareas();
+        generateEPRLog();
     }
 
     // --- Utility Functions ---
@@ -110,6 +113,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const yesDiv = $('capacity-yes-options');
         const noDiv = $('capacity-no-options');
         
+        // A consent type chosen under the other answer would otherwise stay in the record, unseen.
+        const hiddenSide = cap === 'No' ? yesDiv : cap === 'Yes' ? noDiv : null;
+        if (hiddenSide) hiddenSide.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
+
         if(cap === 'No') {
             yesDiv.classList.add('hidden');
             noDiv.classList.remove('hidden');
@@ -147,25 +154,16 @@ document.addEventListener('DOMContentLoaded', () => {
             
             // --- 1. SHORT SUMMARY HEADER ---
             // Calculate totals
-            let drugTotals = {};
-            const drugRows = $('drug-table-body').querySelectorAll('tr');
-            drugRows.forEach(row => {
-                 const cells = row.querySelectorAll('td');
-                 const name = cells[1].textContent.trim();
-                 const dose = parseFloat(cells[2].textContent) || 0;
-                 if(!drugTotals[name]) drugTotals[name] = 0;
-                 drugTotals[name] += dose;
+            const drugTotals = new Map();
+            drugs.forEach(d => {
+                const key = d.name + '|' + d.unit;
+                const total = (drugTotals.get(key)?.total || 0) + d.dose;
+                drugTotals.set(key, { name: d.name, unit: d.unit, total: Math.round(total * 1000) / 1000 });
             });
-            
-            let drugsSummary = Object.entries(drugTotals).map(([name, total]) => {
-                 let unit = (name.toLowerCase().includes('fentanyl')) ? 'mcg' : 'mg';
-                 return `${name} ${total}${unit}`;
-            }).join(', ');
-            
-            if(!drugsSummary) drugsSummary = "None Recorded";
+            const drugsSummary = [...drugTotals.values()].map(d => `${esc(d.name)} ${d.total} ${d.unit}`).join(', ') || "None Recorded";
 
             log += `<span style="font-weight:bold; font-size:1.1em; color:#1e293b;">SUMMARY:</span> `;
-            log += `${val('procedure') || 'Procedure'} for ${val('indication') || '...'}. `;
+            log += `${esc(val('procedure')) || 'Procedure not recorded'} for ${esc(val('indication')) || 'indication not recorded'}. `;
             log += `<span style="font-weight:bold">${findCheckedRadio('outcome-proc') || 'Outcome Pending'}</span>. `;
             log += `Total Drugs: <span style="font-weight:bold">${drugsSummary}</span><br><br>`;
             
@@ -173,22 +171,22 @@ document.addEventListener('DOMContentLoaded', () => {
             log += `----------------------------------------------------------<br>`;
             
             log += `<span style="font-weight:bold">1. Staff & Patient</span><br>`;
-            if(val('patient-name')) log += `Patient: <span style="font-weight:bold">${val('patient-name')}</span>${val('patient-dob') ? ` (DOB: ${val('patient-dob')})` : ''}<br>`;
-            log += `Procedure: <span style="font-weight:bold">${val('procedure') || 'Not specified'}</span><br>`;
-            log += `Indication: ${val('indication') || 'Not specified'}<br>`;
+            if(val('patient-name')) log += `Patient: <span style="font-weight:bold">${esc(val('patient-name'))}</span>${val('patient-dob') ? ` (DOB: ${esc(val('patient-dob'))})` : ''}<br>`;
+            log += `Procedure: <span style="font-weight:bold">${rec('procedure')}</span><br>`;
+            log += `Indication: ${rec('indication')}<br>`;
             
             if(isChecked('senior-aware')) log += `<span style="font-weight:bold; color:#166534;">✓ Senior in Department Aware</span><br>`;
             
-            log += `Sedationist: ${val('sedationist') || '...'} (${val('sedationist-grade') || 'Grade'})<br>`;
-            log += `Proc. Dr: ${val('procedure-doctor') || '...'} | Nurse: ${val('nurse') || '...'}<br>`;
+            log += `Sedationist: ${rec('sedationist')} (grade: ${rec('sedationist-grade')})<br>`;
+            log += `Proc. Dr: ${rec('procedure-doctor')} | Nurse: ${rec('nurse')}<br>`;
             
             const weightEst = isChecked('weight-estimated') ? '(Est)' : '';
-            log += `Weight: ${val('weight') || '--'} kg ${weightEst} | Age: ${val('age') || '--'} yrs<br>`;
+            log += `Weight: ${esc(val('weight')) || '--'} kg ${weightEst} | Age: ${esc(val('age')) || '--'} yrs<br>`;
             
             if(isChecked('frail-elderly')) log += `<span style="font-style:italic">Patient flagged as Frail / >65</span><br>`;
 
-            log += `Allergies: <span style="font-weight:bold; color:#b91c1c;">${val('allergies') || 'None Known'}</span><br>`;
-            log += `Pre-Analgesia: ${val('pre-analgesia') || 'None'}<br>`;
+            log += `Allergies: <span style="font-weight:bold; color:#b91c1c;">${rec('allergies')}</span><br>`;
+            log += `Pre-Analgesia: ${rec('pre-analgesia')}<br>`;
             log += `Fasting: Food (${val('last-food') || '--:--'}) | Fluid (${val('last-fluid') || '--:--'})<br><br>`;
 
             log += `<span style="font-weight:bold">2. Assessment & Consent</span><br>`;
@@ -218,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if(isChecked('ci-gcs')) ci.push('Compromised Airway/GCS');
             if(ci.length > 0) log += `<span style="font-weight:bold; color:#b91c1c;">CONTRAINDICATIONS NOTED: ${ci.join(', ')}</span><br>`;
 
-            log += `Capacity: ${findCheckedRadio('capacity') || 'Yes'}<br>`;
+            log += `Capacity: ${findCheckedRadio('capacity') || NOT_RECORDED}<br>`;
             
             let risks = [];
             if(isChecked('risk-nausea')) risks.push('Nausea');
@@ -234,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if(risks.length === 0) risks.push('None documented');
             log += `Risks Discussed: ${risks.join(', ')}<br>`;
-            log += `Consent: ${findCheckedRadio('consent-type') || '...'}<br>`;
+            log += `Consent: ${findCheckedRadio('consent-type') || NOT_RECORDED}<br>`;
             
             let consentExtras = [];
             if(isChecked('consent-leaflet')) consentExtras.push('Leaflet Given');
@@ -242,9 +240,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if(consentExtras.length > 0) log += `Consent Notes: ${consentExtras.join(', ')}<br>`;
 
             log += `<br><span style="font-weight:bold">3. Plan & Safety</span><br>`;
-            log += `Target: ${val('plan-target') || '...'} | Agent: ${val('plan-agent') || '...'}<br>`;
+            log += `Target: ${rec('plan-target')} | Agent: ${rec('plan-agent')}<br>`;
             
-            log += `Pre-Vitals: HR ${val('pre-vital-hr') || '-'} | BP ${val('pre-vital-bp') || '-'} | SpO2 ${val('pre-vital-spo2') || '-'}% | RR ${val('pre-vital-rr') || '-'} <br>`;
+            log += `Pre-Vitals: HR ${esc(val('pre-vital-hr')) || '-'} | BP ${esc(val('pre-vital-bp')) || '-'} | SpO2 ${esc(val('pre-vital-spo2')) || '-'}% | RR ${esc(val('pre-vital-rr')) || '-'} <br>`;
             
             let soap = [];
             if(isChecked('soap-s')) soap.push('Suction');
@@ -254,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if(isChecked('soap-e')) soap.push('Environment/IV');
             if(soap.length > 0) log += `Checklist (SOAP-ME): ${soap.join(', ')}<br>`;
 
-            if(isChecked('plan-aagbi')) log += `Monitoring: AAGBI Standards + Waveform Capnography Confirmed<br>`;
+            log += `Monitoring (ECG, NIBP, SpO2, continuous waveform capnography): ${isChecked('plan-aagbi') ? 'Confirmed' : NOT_RECORDED}<br>`;
 
             let timeOut = [];
             if(isChecked('to-identity')) timeOut.push('Patient ID');
@@ -264,49 +262,37 @@ document.addEventListener('DOMContentLoaded', () => {
             log += `Safety Time Out: ${timeOut.length ? timeOut.join(', ') : 'None Recorded'}<br>`;
             
             log += `<br><span style="font-weight:bold">4. Intra-Procedure Log</span><br>`;
-            log += `Proc Start: ${$('procedure-start-output')?.textContent || '--:--'} | End: ${$('procedure-end-output')?.textContent || '--:--'} | Awake: ${$('patient-awake-output')?.textContent || '--:--'}<br>`;
+            log += `Proc Start: ${eventTimes['procedure-start'] || '--:--'} | End: ${eventTimes['procedure-end'] || '--:--'} | Awake: ${eventTimes['patient-awake'] || '--:--'}<br>`;
             
-            if (drugRows.length > 0) {
+            if (drugs.length > 0) {
                 log += `<span style="text-decoration:underline">Drugs Given:</span><br>`;
-                drugRows.forEach(row => {
-                    const cells = row.querySelectorAll('td');
-                    const inputVal = cells[0].querySelector('input').value;
-                    const dTime = inputVal.match(/\((.*?)\)/)?.[1]?.trim() || inputVal.trim();
-                    const drugName = cells[1].textContent;
-                    const drugDose = cells[2].textContent;
-                    log += `- ${dTime}: ${drugName} ${drugDose} ${/fentanyl/i.test(drugName) ? 'mcg' : 'mg'}<br>`;
+                drugs.forEach(d => {
+                    log += `- ${esc(d.time)}: ${esc(d.name)} ${d.dose} ${d.unit}${d.by ? ` (${esc(d.by)})` : ''}<br>`;
                 });
             } else {
                 log += `<span style="font-style:italic">No drugs recorded yet.</span><br>`;
             }
 
-            const obsRows = $('monitoring-log-body').querySelectorAll('tr');
-            if (obsRows.length > 0) {
+            const recordedObs = observations.filter(o => o.hr || o.bp || o.spo2 || o.rr || o.etco2 || o.score);
+            if (recordedObs.length > 0) {
                 log += `<span style="text-decoration:underline">Observations:</span><br>`;
-                obsRows.forEach(row => {
-                    const cells = row.querySelectorAll('td');
-                    const oTime = cells[0].querySelector('input').value;
-                    const hr = cells[1].querySelector('input').value;
-                    const bp = cells[2].querySelector('input').value;
-                    const spo2 = cells[3].querySelector('input').value;
-                    const rr = cells[4].querySelector('input').value;
-                    if(hr || bp || spo2 || rr) {
-                        log += `- ${oTime}: HR ${hr}, BP ${bp}, SpO2 ${spo2}%, RR ${rr}<br>`;
-                    }
+                recordedObs.forEach(o => {
+                    const score = o.score ? $('obs-score-template').content.querySelector(`option[value="${o.score}"]`)?.textContent : '-';
+                    log += `- ${esc(o.time)} (${esc(o.label)}): HR ${esc(o.hr) || '-'}, BP ${esc(o.bp) || '-'}, SpO2 ${o.spo2 ? esc(o.spo2) + '%' : '-'}, RR ${esc(o.rr) || '-'}, EtCO2 ${esc(o.etco2) || '-'}, Score ${score}<br>`;
                 });
             }
             
             // Complications Section
             if(val('complications-notes')) {
-                log += `<br><span style="font-weight:bold; color:#b91c1c;">COMPLICATIONS & INTERVENTION:</span><br>${val('complications-notes')}<br>`;
+                log += `<br><span style="font-weight:bold; color:#b91c1c;">COMPLICATIONS & INTERVENTION:</span><br>${esc(val('complications-notes'))}<br>`;
             }
 
-            if(val('general-notes')) log += `<br><span style="font-weight:bold">Notes:</span> ${val('general-notes')}<br>`;
+            if(val('general-notes')) log += `<br><span style="font-weight:bold">Notes:</span> ${esc(val('general-notes'))}<br>`;
             log += `<br>`;
 
             log += `<span style="font-weight:bold">5. Outcome & Discharge</span><br>`;
-            log += `Outcome: ${findCheckedRadio('outcome-proc') || '...'}<br>`;
-            log += `Disposal: ${findCheckedRadio('disposal') || '...'}<br>`;
+            log += `Outcome: ${findCheckedRadio('outcome-proc') || NOT_RECORDED}<br>`;
+            log += `Disposal: ${findCheckedRadio('disposal') || NOT_RECORDED}<br>`;
             
             let dc = [];
             if(isChecked('dc-vitals')) dc.push('Vitals Baseline');
@@ -318,14 +304,14 @@ document.addEventListener('DOMContentLoaded', () => {
             log += `Discharge Checks: ${dc.length ? dc.join(', ') : 'None Checked'}<br>`;
 
             let di = [];
-            if(isChecked('di-drive')) di.push('No Driving');
-            if(isChecked('di-adult')) di.push('Accompanied');
-            if(isChecked('di-alcohol')) di.push('No Alcohol');
-            if(isChecked('di-decisions')) di.push('No Legal Decisions');
+            if(isChecked('di-drive')) di.push('No Driving or Machinery 48h');
+            if(isChecked('di-adult')) di.push('Accompanied, Responsible Adult 24h');
+            if(isChecked('di-alcohol')) di.push('No Alcohol 24h');
+            if(isChecked('di-decisions')) di.push('No Legal Decisions 24h');
             if(di.length > 0) log += `Instructions Given: ${di.join(', ')}<br>`;
             
             if(val('signoff-name') || val('signoff-gmc')) {
-                log += `<br><span style="font-weight:bold">Signed Off By:</span> ${val('signoff-name')} (GMC: ${val('signoff-gmc')}) @ ${val('signoff-time')}`;
+                log += `<br><span style="font-weight:bold">Signed Off By:</span> ${rec('signoff-name')} (GMC: ${rec('signoff-gmc')}) @ ${esc(val('signoff-time')) || '--:--'}`;
             }
             
             $('epr-log-output').innerHTML = log;
@@ -343,11 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if ($('letter-dob')) $('letter-dob').textContent = val('patient-dob') || '______________________';
         $('letter-procedure').textContent = val('procedure') || '[Procedure not recorded]';
 
-        const drugRows = document.querySelectorAll('#drug-table-body tr td:nth-child(2)');
-        let drugsSet = new Set();
-        drugRows.forEach(td => drugsSet.add(td.textContent.trim()));
-        
-        const drugsArray = Array.from(drugsSet);
+        const drugsArray = [...new Set(drugs.map(d => d.name))];
         const drugsString = drugsArray.length > 0 ? drugsArray.join(' & ') : "Sedation";
         $('letter-drugs-given').textContent = drugsString;
 
@@ -377,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         addEffect("If your cannula site (where the needle was) becomes red, hot, or swollen, please seek medical advice.");
 
-        let sedTimeStr = $('procedure-end-output').textContent;
+        let sedTimeStr = eventTimes['procedure-end'];
         if (!sedTimeStr || sedTimeStr.trim() === '') sedTimeStr = val('signoff-time');
         if (!sedTimeStr || sedTimeStr.trim() === '') sedTimeStr = now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
 
@@ -385,9 +367,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const parts = sedTimeStr.split(':');
         if (parts.length === 2) {
             baseDate.setHours(parseInt(parts[0]), parseInt(parts[1]), 0, 0);
+            // A time still to come today means sedation ended before midnight, yesterday.
+            if (baseDate - now > 60 * 60 * 1000) baseDate.setDate(baseDate.getDate() - 1);
         }
 
         const expiryDate = new Date(baseDate.getTime() + (24 * 60 * 60 * 1000));
+        const drivingDate = new Date(baseDate.getTime() + (48 * 60 * 60 * 1000));
         const timeOpts = {hour:'2-digit', minute:'2-digit'};
         const dateOpts = {day:'numeric', month:'short'};
         
@@ -396,6 +381,9 @@ document.addEventListener('DOMContentLoaded', () => {
         $('letter-time-end').textContent = expiryDate.toLocaleTimeString('en-GB', timeOpts);
         $('letter-date-end').textContent = expiryDate.toLocaleDateString('en-GB', dateOpts);
         
+        $('letter-drive-time-end').textContent = drivingDate.toLocaleTimeString('en-GB', timeOpts);
+        $('letter-drive-date-end').textContent = drivingDate.toLocaleDateString('en-GB', dateOpts);
+
         $('main-app-container').classList.add('hidden');
         $('discharge-letter-view').classList.remove('hidden');
         window.scrollTo(0, 0);
@@ -420,53 +408,91 @@ document.addEventListener('DOMContentLoaded', () => {
     $('print-letter-btn').onclick = printLetter;
     $('print-letter-btn-bottom').onclick = printLetter;
 
-    $('print-button').onclick = () => window.print();
-    $('header-print-btn').onclick = () => window.print();
+    const printRecord = () => { closeLetter(); window.print(); unsavedWork = false; };
+    $('print-button').onclick = printRecord;
+    $('header-print-btn').onclick = printRecord;
+
+    // Long notes must not be cut off on screen, or on paper, where a plain copy of the text is printed.
+    function fitTextareas() {
+        document.querySelectorAll('#sedation-form textarea').forEach(t => {
+            t.style.height = 'auto';
+            if (t.scrollHeight) t.style.height = (t.scrollHeight + 4) + 'px';
+            document.querySelector(`.print-note[data-for="${t.id}"]`).textContent = t.value || NOT_RECORDED;
+        });
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+        if (unsavedWork && (drugs.length || observations.length)) e.preventDefault();
+    });
     
     // Updated CLEAR FORM Button Logic
     $('clear-form-button').onclick = () => {
         if(confirm("⚠️ ARE YOU SURE?\n\nThis will permanently delete all entered data and reset the form.")) {
-            _storage.removeItem('sedation_record_data');
+            stopTimer();
+            _storage.removeItem(STORAGE_KEY);
+            unsavedWork = false;
+            $('sedation-form').reset(); // some browsers refill fields after a reload
             location.reload();
         }
     };
     
-    $('calculate-doses-button').onclick = () => {
+    // --- Dose guide: starting doses from RCEM Procedural Sedation in the ED (Aug 2022), Appendix 10 ---
+    function showDoses() {
         const w = parseFloat(val('weight'));
-        if(!w) return alert("Enter weight first");
-        const frail = isChecked('frail-elderly');
-        
-        const p_std_low = (0.5 * w).toFixed(0);
-        const p_std_high = (1.0 * w).toFixed(0);
-        const p_frail_low = (0.25 * w).toFixed(0); 
-        const p_frail_high = (0.5 * w).toFixed(0);
-        
-        const k_diss_low = (1.0 * w).toFixed(0);
-        const k_diss_high = (2.0 * w).toFixed(0); 
-        const k_analgesia_low = (0.3 * w).toFixed(1); 
-        const k_analgesia_high = (0.5 * w).toFixed(1); 
-        
-        const m_initial_low = 1; 
-        const m_initial_high = Math.min(2.0, 0.05 * w).toFixed(1); 
-        
-        const f_initial_max_mcg = (0.5 * w).toFixed(0); 
-        
-        let p_output = frail 
-            ? `<strong>Propofol (Frail/Elderly):</strong> ${p_frail_low}-${p_frail_high} mg (0.25-0.5 mg/kg IV)`
-            : `<strong>Propofol (Adult):</strong> ${p_std_low}-${p_std_high} mg (0.5-1.0 mg/kg IV)`;
-        
-        $('dose-output').innerHTML = `
-            <p class="mb-1">${p_output}</p>
-            <p class="mb-1"><strong>Ketamine (Dissociative):</strong> ${k_diss_low} mg (1 mg/kg IV over 30-60 s; repeat 0.25-0.5 mg/kg every 5-10 min)</p>
-            <p class="mb-1"><strong>Ketamine (Analgesia, sub-dissociative):</strong> ${k_analgesia_low} mg (0.3 mg/kg IV)</p>
-            <p class="mb-1"><strong>Midazolam (Adjunct):</strong> 1-2 mg IV over 1-2 min (max 2.5 mg single dose)</p>
-            <p class="mb-1"><strong>Fentanyl (Adjunct):</strong> Up to ${f_initial_max_mcg} mcg (Up to 0.5 mcg/kg IV with sedatives)</p>
+        const age = parseFloat(val('age'));
+        const out = $('dose-output');
+        out.classList.remove('hidden');
+
+        if (age < 16) {
+            out.innerHTML = '<strong>No doses shown.</strong> This guide is for adults. For under 16s use your paediatric sedation guideline (RCEM 2022, Appendix 11).';
+            return;
+        }
+        if (!(w >= 30 && w <= 300)) {
+            out.innerHTML = '<strong>No doses shown.</strong> Check the weight: this guide covers 30 to 300 kg.';
+            return;
+        }
+
+        const elderly = isChecked('frail-elderly') || age > 65;
+        const mg = (perKg, dp = 0) => (perKg * w).toFixed(dp);
+        const line = (name, text) => `<p class="mb-1"><strong>${name}:</strong> ${text}</p>`;
+        const fentanyl = `up to ${mg(0.5)} mcg IV (0.5 mcg/kg) with other sedatives`;
+
+        const lines = elderly ? [
+            line('Propofol', '10-20 mg IV, given slowly; repeat 10-20 mg'),
+            line('Ketamine (dissociative)', '10-30 mg IV over 30-60 s'),
+            line('Midazolam', '0.5 mg IV over 1-2 min; repeat 0.5 mg'),
+            line('Ketamine (analgesia, sub-dissociative)', `${mg(0.3)} mg IV (0.3 mg/kg). RCEM gives no separate elderly dose: consider less`),
+            line('Fentanyl', `${fentanyl}. RCEM gives no separate elderly dose and warns of a deeper or longer effect: consider less`)
+        ] : [
+            line('Propofol', `${mg(0.5)}-${mg(1)} mg IV (0.5-1 mg/kg); repeat ${mg(0.5)} mg (0.5 mg/kg) every 3-5 min`),
+            line('Ketamine (dissociative)', `${mg(1)} mg IV over 30-60 s (1 mg/kg); repeat ${mg(0.25)}-${mg(0.5)} mg (0.25-0.5 mg/kg) every 5-10 min`),
+            line('Midazolam', '1-2 mg IV over 1-2 min (max single dose 2.5 mg); repeat after 2-5 min'),
+            line('Ketamine (analgesia, sub-dissociative)', `${mg(0.3)} mg IV (0.3 mg/kg)`),
+            line('Fentanyl', `${fentanyl}; may repeat every 2 min`)
+        ];
+
+        const who = elderly
+            ? `Elderly / frail starting doses${isChecked('frail-elderly') ? '' : ' (age over 65)'}`
+            : `Adult starting doses, ${w} kg${val('age') ? '' : '. Age not entered: check they are 16 or over and not elderly or frail'}`;
+        out.innerHTML = `<p class="mb-2"><strong>${who}</strong></p>${lines.join('')}
             <hr class="my-2 border-blue-200">
-            <span class="text-xs text-slate-600">All doses are initial bolus ranges. Titrate slowly to effect.</span>
-        `;
-        $('dose-output').classList.remove('hidden');
+            <ul class="list-disc ml-4 space-y-1 text-xs text-slate-700">
+                <li>Titrate to effect and wait for the peak before repeating. Give less if opioids have been given or drugs are combined.</li>
+                <li>Midazolam: use the 1 mg/mL strength only. Picking a high strength by mistake is a Never Event.</li>
+                <li>Ketamine: contraindicated in known or suspected schizophrenia. Caution in cardiovascular disease, active lung disease, raised intracranial pressure risk, globe injury and glaucoma.</li>
+                <li>Propofol: contains soya and egg lecithin. Can cause hypotension and apnoea.</li>
+            </ul>`;
+    }
+
+    $('calculate-doses-button').onclick = () => {
+        if (!parseFloat(val('weight'))) return alert("Enter weight first");
+        showDoses();
         saveState();
     };
+    // Doses on screen always match the weight, age and frailty entered.
+    ['weight', 'age', 'frail-elderly'].forEach(id => $(id).addEventListener('input', () => {
+        if (!$('dose-output').classList.contains('hidden')) showDoses();
+    }));
 
     const toggle = (btnId, contentId) => {
         const btn = $(btnId);
@@ -488,94 +514,148 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    function showTimer() {
+        $('timer-display').textContent = new Date(secondsElapsed * 1000).toISOString().slice(11, 19);
+        const running = !!sedationInterval;
+        timerBtn.textContent = running ? "STOP TIMER" : "START TIMER";
+        ['bg-green-600', 'hover:bg-green-700', 'border-green-700'].forEach(c => timerBtn.classList.toggle(c, !running));
+        ['bg-red-600', 'hover:bg-red-700', 'border-red-700'].forEach(c => timerBtn.classList.toggle(c, running));
+    }
+
     function startTimer() {
-        timerBtn.textContent = "STOP TIMER";
-        timerBtn.classList.remove('bg-green-600', 'hover:bg-green-700', 'border-green-700');
-        timerBtn.classList.add('bg-red-600', 'hover:bg-red-700', 'border-red-700');
-        
-        if(secondsElapsed === 0) addObsRow(); 
-        saveState();
-        
+        if(secondsElapsed === 0 && observations.length === 0) addObsRow();
         timerStartTime = Date.now() - (secondsElapsed * 1000);
-        
+        runTimer();
+        saveState();
+    }
+
+    function runTimer() {
         sedationInterval = setInterval(() => {
-            const now = Date.now();
-            const newSecondsElapsed = Math.floor((now - timerStartTime) / 1000);
-            
+            const newSecondsElapsed = Math.floor((Date.now() - timerStartTime) / 1000);
             if (newSecondsElapsed > secondsElapsed) {
-                for (let s = secondsElapsed + 1; s <= newSecondsElapsed; s++) {
-                    if (s % 300 === 0) {
-                        $('obs-toast').classList.remove('hidden');
-                    }
-                }
-                
+                // Phones pause timers in the background, so look for any 5 minute mark passed since last time.
+                if (Math.floor(newSecondsElapsed / 300) > Math.floor(secondsElapsed / 300)) $('obs-toast').classList.remove('hidden');
                 secondsElapsed = newSecondsElapsed;
-                const h = new Date(secondsElapsed * 1000).toISOString().substr(11, 8);
-                $('timer-display').textContent = h;
+                showTimer();
             }
         }, 500);
+        showTimer();
     }
 
     function stopTimer() {
         clearInterval(sedationInterval);
         sedationInterval = null;
-        timerBtn.textContent = "START TIMER";
-        timerBtn.classList.add('bg-green-600', 'hover:bg-green-700', 'border-green-700');
-        timerBtn.classList.remove('bg-red-600', 'hover:bg-red-700', 'border-red-700');
+        showTimer();
         $('obs-toast').classList.add('hidden');
         saveState();
     }
     
     $('dismiss-toast-button').onclick = () => $('obs-toast').classList.add('hidden');
 
-    ['procedure-start', 'procedure-end', 'patient-awake'].forEach(key => {
-        $(`${key}-button`).onclick = function() {
-            const time = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
-            $(`${key}-output`).textContent = time;
-            this.disabled = true;
-            this.classList.add('opacity-50', 'cursor-not-allowed');
+    function showEventTimes() {
+        Object.entries(eventTimes).forEach(([key, time]) => { $(`${key}-output`).textContent = time; });
+        $('print-times').textContent = `Procedure start: ${eventTimes['procedure-start'] || '--:--'}   |   Procedure end: ${eventTimes['procedure-end'] || '--:--'}   |   Awake: ${eventTimes['patient-awake'] || '--:--'}`;
+    }
+
+    Object.keys(eventTimes).forEach(key => {
+        $(`${key}-button`).onclick = () => {
+            const time = nowTime();
+            if (eventTimes[key] && !confirm(`${eventTimes[key]} is already recorded. Change it to ${time}?`)) return;
+            eventTimes[key] = time;
+            showEventTimes();
             saveState();
-        }
+        };
     });
 
+    // --- Drug and observation tables ---
+    function cell(tr, content, className) {
+        const td = document.createElement('td');
+        td.className = className;
+        td.append(content);
+        tr.appendChild(td);
+        return td;
+    }
+
+    function field(row, key, label, className, type = 'text') {
+        const input = document.createElement('input');
+        input.type = type;
+        input.value = row[key] || '';
+        input.className = className;
+        input.setAttribute('aria-label', label);
+        if (type === 'text' && key !== 'bp') input.inputMode = 'decimal';
+        input.addEventListener('input', () => { row[key] = input.value; saveState(); });
+        return input;
+    }
+
+    function removeButton(list, row, what, redraw) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'row-remove no-print text-red-700 font-bold hover:bg-red-50 rounded px-2';
+        btn.textContent = 'x';
+        btn.setAttribute('aria-label', `Remove ${what}`);
+        btn.onclick = () => {
+            if (!confirm(`Remove ${what}?`)) return;
+            list.splice(list.indexOf(row), 1);
+            redraw();
+            saveState();
+        };
+        return btn;
+    }
+
+    function renderDrugs() {
+        $('drug-table-body').replaceChildren(...drugs.map(d => {
+            const tr = document.createElement('tr');
+            cell(tr, field(d, 'time', `Time ${d.name} given`, 'time-input', 'time'), 'p-2');
+            cell(tr, d.name, 'p-2 font-bold text-slate-700');
+            cell(tr, `${d.dose} ${d.unit}`, 'p-2 font-bold whitespace-nowrap');
+            cell(tr, d.by, 'p-2 text-xs');
+            cell(tr, removeButton(drugs, d, `${d.name} ${d.dose} ${d.unit}`, renderDrugs), 'p-2 text-center');
+            return tr;
+        }));
+    }
+
+    function renderObservations() {
+        $('monitoring-log-body').replaceChildren(...observations.map(o => {
+            const tr = document.createElement('tr');
+            const label = document.createElement('span');
+            label.className = 'block text-xs font-bold text-slate-600';
+            label.textContent = o.label;
+            cell(tr, label, 'p-1').append(field(o, 'time', `Time of ${o.label} observations`, 'time-input', 'time'));
+            [['hr', 'Heart rate'], ['bp', 'Blood pressure'], ['spo2', 'Oxygen saturation'], ['rr', 'Respiratory rate'], ['etco2', 'End-tidal carbon dioxide']]
+                .forEach(([key, name]) => cell(tr, field(o, key, `${name}, ${o.label}`, 'obs-input text-center font-bold border-slate-300 rounded'), 'p-1'));
+            const score = $('obs-score-template').content.querySelector('select').cloneNode(true);
+            score.value = o.score || '';
+            score.setAttribute('aria-label', `Sedation score, ${o.label}`);
+            score.addEventListener('change', () => { o.score = score.value; saveState(); });
+            cell(tr, score, 'p-1 border border-slate-300 rounded');
+            cell(tr, removeButton(observations, o, `${o.label} observations`, renderObservations), 'p-1 text-center');
+            return tr;
+        }));
+    }
+
     $('add-obs-button').onclick = addObsRow;
-    
+
     function addObsRow() {
-        const tr = document.createElement('tr');
-        const t = secondsElapsed > 0 ? `T+${Math.floor(secondsElapsed/60)}m` : 'Pre';
-        const time = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
-        tr.innerHTML = `
-            <td class="p-1"><input type="text" value="${t} (${time})" readonly class="text-xs bg-slate-50 border-none px-1 rounded"></td>
-            <td class="p-1"><input type="text" class="text-center font-bold border-slate-300 rounded" oninput="saveState()"></td>
-            <td class="p-1"><input type="text" class="text-center font-bold border-slate-300 rounded" oninput="saveState()"></td>
-            <td class="p-1"><input type="text" class="text-center font-bold border-slate-300 rounded" oninput="saveState()"></td>
-            <td class="p-1"><input type="text" class="text-center font-bold border-slate-300 rounded" oninput="saveState()"></td>
-            <td class="p-1"><input type="text" class="text-center font-bold border-slate-300 rounded" oninput="saveState()"></td>
-            <td class="p-1 border border-slate-300 rounded" onchange="saveState()">${$('obs-score-template').innerHTML}</td>
-            <td class="p-1 text-center"><button class="text-red-500 font-bold hover:bg-red-50 rounded px-2" onclick="this.closest('tr').remove(); saveState()">x</button></td>
-        `;
-        $('monitoring-log-body').appendChild(tr);
+        const label = secondsElapsed > 0 || sedationInterval ? `T+${Math.floor(secondsElapsed / 60)}m` : 'Pre';
+        observations.push({ label, time: nowTime(), hr: '', bp: '', spo2: '', rr: '', etco2: '', score: '' });
+        $('obs-toast').classList.add('hidden');
+        renderObservations();
         saveState();
     }
 
+    // The unit is fixed for the listed drugs. For "Other" it is chosen, starting from the usual one.
+    const FIXED_UNITS = { Propofol: 'mg', Ketamine: 'mg', Midazolam: 'mg', Fentanyl: 'mcg', Naloxone: 'mcg', Flumazenil: 'mcg' };
+    const USUALLY_MCG = /fentanyl|fentanil|naloxone|flumazenil|glycopyrron|adrenaline|phenylephrine/i;
+
     $('drug-admin-container').onclick = async (e) => {
         if(e.target.tagName !== 'BUTTON') return;
-        let drug = e.target.dataset.drug;
-        if(drug === 'Other') drug = await promptModal("Drug Name:");
-        if(!drug) return;
-        const dose = await promptModal(`Dose for ${drug} (${/fentanyl/i.test(drug) ? 'mcg' : 'mg'}):`);
-        if(!dose) return;
-        
-        const tr = document.createElement('tr');
-        const time = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
-        tr.innerHTML = `
-            <td class="p-2"><input type="text" value="${time}" readonly class="text-xs bg-transparent border-none"></td>
-            <td class="p-2 font-bold text-slate-700">${drug}</td>
-            <td class="p-2 font-bold">${dose}</td>
-            <td class="p-2 text-xs">${val('sedationist')}</td>
-            <td class="p-2 text-center"><button class="text-red-500 font-bold hover:bg-red-50 rounded px-2" onclick="this.closest('tr').remove(); saveState()">x</button></td>
-        `;
-        $('drug-table-body').appendChild(tr);
+        let name = e.target.dataset.drug;
+        if(name === 'Other') name = ((await promptModal("Drug name:")) || '').trim();
+        if(!name) return;
+        const given = await promptDose(name);
+        if(!given) return;
+        drugs.push({ time: nowTime(), name, dose: given.dose, unit: given.unit, by: val('sedationist') });
+        renderDrugs();
         saveState();
     };
 
@@ -583,41 +663,80 @@ document.addEventListener('DOMContentLoaded', () => {
     const modal = $('custom-modal-backdrop');
     const modalContent = $('custom-modal');
     let modalResolve = null;
+    let modalNumeric = false;
 
-    window.promptModal = (label) => {
+    function openModal(label, { numeric = false, unit = null } = {}) {
         return new Promise(resolve => {
+            const input = $('custom-modal-input');
             $('custom-modal-label').textContent = label;
-            $('custom-modal-input').value = '';
+            $('custom-modal-error').classList.add('hidden');
+            $('custom-modal-unit-row').classList.toggle('hidden', !unit);
+            if (unit) $('custom-modal-unit').value = unit;
+            input.value = '';
+            input.inputMode = numeric ? 'decimal' : 'text';
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             setTimeout(() => {
                 modalContent.classList.remove('scale-95', 'opacity-0');
                 modalContent.classList.add('scale-100', 'opacity-100');
-                $('custom-modal-input').focus();
+                input.focus();
             }, 10);
+            modalNumeric = numeric;
             modalResolve = resolve;
         });
+    }
+    const promptModal = (label) => openModal(label);
+    const promptDose = async (name) => {
+        const fixed = FIXED_UNITS[name];
+        const usual = USUALLY_MCG.test(name) ? 'mcg' : 'mg';
+        const answer = await openModal(fixed ? `Dose of ${name} (${fixed}):` : `Dose of ${name}:`, { numeric: true, unit: fixed ? null : usual });
+        return answer === null ? null : { dose: Number(answer), unit: fixed || $('custom-modal-unit').value };
     };
 
-    const closeModal = (val) => {
+    const closeModal = (answer) => {
+        if (!modalResolve) return;
+        const resolve = modalResolve;
+        modalResolve = null;
         modalContent.classList.remove('scale-100', 'opacity-100');
         modalContent.classList.add('scale-95', 'opacity-0');
         setTimeout(() => {
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-            if(modalResolve) modalResolve(val);
-            modalResolve = null;
+            resolve(answer);
         }, 200);
     };
 
-    $('custom-modal-ok').onclick = () => closeModal($('custom-modal-input').value);
+    $('custom-modal-ok').onclick = () => {
+        const answer = $('custom-modal-input').value.trim();
+        if (modalNumeric && !(Number(answer) > 0)) {
+            $('custom-modal-error').classList.remove('hidden');
+            $('custom-modal-input').focus();
+            return;
+        }
+        closeModal(answer);
+    };
     $('custom-modal-cancel').onclick = () => closeModal(null);
-    $('custom-modal-input').onkeydown = (e) => { if(e.key === 'Enter') $('custom-modal-ok').click(); };
+    modal.addEventListener('keydown', (e) => {
+        if(e.key === 'Escape') closeModal(null);
+        if(e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('custom-modal-ok').click(); }
+    });
 
     const form = $('sedation-form');
-    form.addEventListener('input', saveState);
+    form.addEventListener('input', () => { fitTextareas(); saveState(); });
     form.addEventListener('change', saveState);
     
+    // Enter in a text box must never press a button elsewhere in the form.
+    form.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+    });
+
+    // Tap the airway pictures to enlarge them.
+    document.querySelectorAll('.zoom-button').forEach(btn => {
+        btn.onclick = () => btn.setAttribute('aria-expanded', String(btn.classList.toggle('zoomed')));
+    });
+
+    if (!storageWorks) $('storage-note').textContent = 'This page cannot save here: do not refresh or close it until you have copied or printed the record.';
+
     if ($('epr-log-output')) {
         loadState();
         $('copy-log-button').onclick = async () => {
@@ -626,6 +745,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const htmlBlob = new Blob([el.innerHTML], { type: 'text/html' });
                 const textBlob = new Blob([el.innerText], { type: 'text/plain' });
                 await navigator.clipboard.write([new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })]);
+                unsavedWork = false;
                 const btn = $('copy-log-button');
                 const orig = btn.innerText;
                 btn.innerText = '✅ Copied!';
