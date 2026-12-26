@@ -3,7 +3,7 @@
 // always gets the latest version; the cached copy is only used when the network fails
 // or takes more than a few seconds. Requests to other sites are left alone.
 const CACHE_PREFIX = 'sedation-form-';
-const CACHE = CACHE_PREFIX + 'v2';
+const CACHE = CACHE_PREFIX + 'v3';
 // The form does not work without these: if any fails to load, the install fails, the last
 // working version is kept, and the browser tries again on the next visit.
 const SHELL = [
