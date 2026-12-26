@@ -13,12 +13,14 @@ catch { playwright = require(path.join(execSync('npm root -g').toString().trim()
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 let browser;
+export const launch = async () => (browser ??= await playwright.chromium.launch());
 export async function openPage(file = 'index.html', { width = 1280, height = 900 } = {}) {
-    browser ??= await playwright.chromium.launch();
-    const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' });
-    await ctx.route(/^https?:/, (r) => r.abort());
+    const ctx = await (await launch()).newContext({ viewport: { width, height }, serviceWorkers: 'block' });
+    const external = [];
+    await ctx.route(/^https?:/, (r) => { external.push(r.request().url()); return r.abort(); });
     const page = await ctx.newPage();
     page.errors = [];
+    page.external = external; // addresses the page tried to reach
     page.on('pageerror', (e) => page.errors.push(e.message));
     await page.goto('file://' + path.join(root, file));
     await page.waitForLoadState('domcontentloaded');
