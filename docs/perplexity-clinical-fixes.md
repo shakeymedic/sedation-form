@@ -71,3 +71,8 @@ No finding was marked WRONG or CANNOT VERIFY, and none was dropped for lack of a
 ## Source check by Claude (26 Dec 2026)
 
 I opened each source myself. All six changes match: fentanyl licence 4.2 (obese patients: estimated lean body mass) and AAGBI/SOBA 2015 (lean weight rarely over 100 kg men, 70 kg women); midazolam 1 mg/mL licence 4.2 table (60 and over: initial 0.5-1 mg, total under 3.5 mg) and 4.3 (severe respiratory failure, acute respiratory depression) and paradoxical agitation; ketamine licence 4.3 (wording matches); propofol licences 4.3 (peanut and soya); Association of Anaesthetists QRH 3-6 laryngospasm (steps match in order); NICE CG112 1.1.3 and 1.4.4; MHRA 2020 benzodiazepine with opioid warning. Tests: 89 of 89 pass; build OK.
+
+## Owner decision, 26 Dec 2026: "Both changes"
+
+- Fentanyl uses estimated lean body weight when BMI >35 is ticked (Janmahasatian formula as given in AAGBI/SOBA 2015; UK fentanyl licence 4.2). New optional Height and Sex boxes in the dose guide. If either is missing, no fentanyl figure is shown and it says not to dose on total weight.
+- No doses are shown until an age is entered.

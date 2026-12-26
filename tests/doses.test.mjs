@@ -12,6 +12,7 @@ after(closeBrowser);
 async function doses(file, kg, frail = false) {
     const p = await openPage(file);
     await set(p, '#weight', kg);
+    await set(p, '#age', 30);
     if (frail) await set(p, '#frail-elderly', true);
     await p.click('#calculate-doses-button');
     return [p, await text(p, '#dose-output')];

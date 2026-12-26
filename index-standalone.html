@@ -414,6 +414,10 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                         <span class="text-xs text-blue-800 font-bold">Frail / over 65?</span>
                                     </label>
                                 </div>
+                                <div class="grid grid-cols-2 gap-2 mb-2">
+                                    <div><label for="dose-height" class="text-xs text-blue-900">Height (cm), for BMI &gt;35</label><input type="number" id="dose-height" placeholder="cm" class="border-blue-300 rounded-md"></div>
+                                    <div><label for="dose-sex" class="text-xs text-blue-900">Sex, for BMI &gt;35</label><select id="dose-sex" class="border-blue-300 rounded-md"><option value="">--</option><option value="M">Male</option><option value="F">Female</option></select></div>
+                                </div>
                                 <button type="button" id="calculate-doses-button" class="w-full std-btn bg-white border-blue-300 text-blue-700 hover:bg-blue-100">
                                     Calculate Ranges
                                 </button>
@@ -1497,6 +1501,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const out = $('dose-output');
         out.classList.remove('hidden');
 
+        if (!(age > 0)) {
+            out.innerHTML = '<strong>No doses shown.</strong> Enter the age first: doses depend on it (under 16, 16 to 18, 60 and over, over 65).';
+            return;
+        }
         if (age < 16) {
             out.innerHTML = '<strong>No doses shown.</strong> This guide is for adults. For under 16s use your paediatric sedation guideline (RCEM 2022, Appendix 11).';
             return;
@@ -1509,9 +1517,22 @@ document.addEventListener('DOMContentLoaded', () => {
         const elderly = isChecked('frail-elderly') || age > 65;
         const mg = (perKg, dp = 0) => (perKg * w).toFixed(dp);
         const line = (name, text) => `<p class="mb-1"><strong>${name}:</strong> ${text}</p>`;
-        const fentanyl = `up to ${mg(0.5)} mcg IV (0.5 mcg/kg) with other sedatives`;
-        // UK fentanyl SmPC 4.2 (obese patients); lean weight limits from AAGBI/SOBA 2015, Table 2.
-        const obese = '. If obese, this is too high: work it out from estimated lean body weight (rarely over 100 kg in men or 70 kg in women)';
+        // UK fentanyl SmPC 4.2: obese patients are dosed on estimated lean body mass.
+        // Lean body weight: Janmahasatian formula, as given in AAGBI/SOBA 2015 (Anaesthesia 70:859).
+        let fentanyl = `up to ${mg(0.5)} mcg IV (0.5 mcg/kg) with other sedatives`;
+        let obese = '. If BMI is over 35, tick BMI &gt;35 under Airway and enter height and sex to dose on lean weight';
+        if (isChecked('airway-bmi')) {
+            const h = parseFloat(val('dose-height')), sex = val('dose-sex');
+            if (h >= 120 && h <= 230 && (sex === 'M' || sex === 'F')) {
+                const bmi = w / ((h / 100) ** 2);
+                const lbw = sex === 'M' ? 9270 * w / (6680 + 216 * bmi) : 9270 * w / (8780 + 244 * bmi);
+                fentanyl = `up to ${(0.5 * lbw).toFixed(0)} mcg IV (0.5 mcg/kg of estimated lean body weight, ${lbw.toFixed(0)} kg; BMI ${bmi.toFixed(0)}) with other sedatives`;
+                obese = '';
+            } else {
+                fentanyl = 'BMI &gt;35 ticked: enter height (120 to 230 cm) and sex in the dose guide to work out lean body weight. Do not dose on total body weight';
+                obese = '';
+            }
+        }
         // UK midazolam 1 mg/mL SmPC 4.2: lower doses from age 60, or if debilitated or chronically ill.
         const midazolamReduced = '0.5-1 mg IV over 1-2 min; repeat 0.5-1 mg very slowly, as the peak may be delayed (usual total up to 3.5 mg)';
 
@@ -1531,7 +1552,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const who = elderly
             ? `Elderly / frail starting doses${isChecked('frail-elderly') ? '' : ' (age over 65)'}`
-            : `Adult starting doses, ${w} kg${val('age') ? '' : '. Age not entered: check they are 16 or over and not elderly or frail. Under 19: NICE CG112 applies'}`;
+            : `Adult starting doses, ${w} kg`;
         const under19 = age < 19
             ? '<p class="mb-2"><strong>Age 16 to 18:</strong> NICE CG112 (sedation in under 19s) applies; follow your local pathway. Get specialist advice first if ASA III or above, or any airway or breathing concern. Propofol, or an opioid with ketamine, needs someone trained in delivering anaesthetic agents.</p>'
             : '';
@@ -1551,7 +1572,7 @@ document.addEventListener('DOMContentLoaded', () => {
         saveState();
     };
     // Doses on screen always match the weight, age and frailty entered.
-    ['weight', 'age', 'frail-elderly'].forEach(id => $(id).addEventListener('input', () => {
+    ['weight', 'age', 'frail-elderly', 'airway-bmi', 'dose-height', 'dose-sex'].forEach(id => $(id).addEventListener('input', () => {
         if (!$('dose-output').classList.contains('hidden')) showDoses();
     }));
 

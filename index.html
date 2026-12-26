@@ -164,6 +164,10 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                         <span class="text-xs text-blue-800 font-bold">Frail / over 65?</span>
                                     </label>
                                 </div>
+                                <div class="grid grid-cols-2 gap-2 mb-2">
+                                    <div><label for="dose-height" class="text-xs text-blue-900">Height (cm), for BMI &gt;35</label><input type="number" id="dose-height" placeholder="cm" class="border-blue-300 rounded-md"></div>
+                                    <div><label for="dose-sex" class="text-xs text-blue-900">Sex, for BMI &gt;35</label><select id="dose-sex" class="border-blue-300 rounded-md"><option value="">--</option><option value="M">Male</option><option value="F">Female</option></select></div>
+                                </div>
                                 <button type="button" id="calculate-doses-button" class="w-full std-btn bg-white border-blue-300 text-blue-700 hover:bg-blue-100">
                                     Calculate Ranges
                                 </button>

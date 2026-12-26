@@ -51,6 +51,7 @@ test('B06, B13: a full install works offline and leaves other caches alone', asy
     s.stop();
     await s.page.reload();
     await set(s.page, '#weight', 70);
+    await set(s.page, '#age', 30);
     await s.page.click('#calculate-doses-button');
     assert.match(await text(s.page, '#dose-output'), /Adult starting doses/);
 });

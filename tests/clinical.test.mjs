@@ -6,11 +6,14 @@ import { openPage, closeBrowser, set, text } from './helpers.mjs';
 
 after(closeBrowser);
 
-async function doses(file, { kg = 70, age, frail } = {}) {
+async function doses(file, { kg = 70, age = 30, frail, bmi, height, sex } = {}) {
     const p = await openPage(file);
     await set(p, '#weight', kg);
-    if (age !== undefined) await set(p, '#age', age);
+    if (age !== null) await set(p, '#age', age);
     if (frail) await set(p, '#frail-elderly', true);
+    if (bmi) await set(p, '#airway-bmi', true);
+    if (height) await set(p, '#dose-height', height);
+    if (sex) await p.selectOption('#dose-sex', sex);
     await p.click('#calculate-doses-button');
     return text(p, '#dose-output');
 }
@@ -21,9 +24,22 @@ const inOrder = (out, ...parts) => parts.reduce((from, part) => {
 }, 0);
 
 for (const file of ['index.html', 'index-standalone.html']) {
-    test(`${file}: C01 fentanyl warns against total body weight in obesity, for every adult`, async () => {
-        for (const who of [{ kg: 200, age: 54 }, { kg: 200, age: 80 }, { kg: 200, frail: true }])
-            assert.match(await doses(file, who), /Fentanyl: up to 100 mcg IV .*If obese, this is too high: work it out from estimated lean body weight/);
+    test(`${file}: C01 fentanyl uses estimated lean body weight when BMI >35 is ticked`, async () => {
+        // Janmahasatian (AAGBI/SOBA 2015): 200 kg, 175 cm man -> BMI 65, LBW 89 kg -> 45 mcg; woman -> LBW 75 kg -> 38 mcg.
+        for (const who of [{ kg: 200, age: 54 }, { kg: 200, age: 80 }, { kg: 200, frail: true }]) {
+            assert.match(await doses(file, { ...who, bmi: true, height: 175, sex: 'M' }), /Fentanyl: up to 45 mcg IV \(0\.5 mcg\/kg of estimated lean body weight, 89 kg; BMI 65\)/);
+            const missing = await doses(file, { ...who, bmi: true });
+            assert.match(missing, /Fentanyl: BMI >35 ticked: enter height .* Do not dose on total body weight/);
+            assert.doesNotMatch(missing, /100 mcg/);
+        }
+        assert.match(await doses(file, { kg: 200, bmi: true, height: 175, sex: 'F' }), /Fentanyl: up to 38 mcg IV .*lean body weight, 75 kg/);
+        assert.match(await doses(file, { kg: 200 }), /Fentanyl: up to 100 mcg IV .*tick BMI >35 under Airway/);
+    });
+
+    test(`${file}: no doses until an age is entered`, async () => {
+        const out = await doses(file, { age: null });
+        assert.match(out, /No doses shown\. Enter the age first/);
+        assert.doesNotMatch(out, /\d mg/);
     });
 
     test(`${file}: C02 ages 16 to 18 are pointed to NICE CG112, 19 and over are not`, async () => {
@@ -33,7 +49,6 @@ for (const file of ['index.html', 'index-standalone.html']) {
             assert.match(out, /Adult starting doses/);
         }
         assert.doesNotMatch(await doses(file, { age: 19 }), /CG112/);
-        assert.match(await doses(file), /Age not entered: .*Under 19: NICE CG112 applies/);
         assert.match(await doses(file, { age: 15 }), /No doses shown/);
     });
 
