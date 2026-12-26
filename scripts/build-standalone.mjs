@@ -18,6 +18,8 @@ export function buildStandalone() {
         .replace(/ *<meta name="(?:theme-color|mobile-web-app-capable|apple-mobile-web-app-[a-z]+)"[^>]*>\n/g, '')
         .replace(/(<title>.*<\/title>\n)/, (m) => `${m}    <style>\n${css}\n    </style>\n`)
         .replace(/src="(images\/[^"]+)"/g, (_, f) => `src="${dataUri(f, f.endsWith('.png') ? 'image/png' : 'image/jpeg')}"`)
+        // The script is inside the file here, so the policy has to allow inline script.
+        .replace("script-src 'self'", "script-src 'unsafe-inline'")
         .replace(/ *<script src="sw-register\.js"><\/script>\n/, '')
         .replace('<script src="script.js"></script>', () => `<script>\n${read('script.js')}\n</script>`);
 }

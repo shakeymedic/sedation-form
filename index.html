@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <meta name="referrer" content="no-referrer">
     <title>Procedural Sedation Record | EM Evidence</title>
     <link rel="stylesheet" href="tailwind.bundle.css">
     <link rel="stylesheet" href="fonts/inter.css">
@@ -28,8 +30,8 @@ html .peer:checked~.peer-checked\:bg-yellow-500,html .peer:checked~.peer-checked
 html .peer:checked~.peer-checked\:bg-amber-600{background-color:#b45309}
 /* Tick boxes at least 24 px (WCAG 2.2 AA 2.5.8) */
 html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5rem;flex-shrink:0}
-/* Phones and narrow tablets: stack the form above the EPR log instead of squeezing the form to 18 px (WCAG 1.4.10 reflow) */
-@media (max-width: 860px){html .sed-layout{grid-template-columns:minmax(0,1fr)!important}html .sed-side{position:static!important;max-height:none!important}}
+/* Phones and tablets: stack the form above the EPR log instead of squeezing the form to 18 px (WCAG 1.4.10 reflow) */
+@media (max-width: 1023px){html .sed-layout{grid-template-columns:minmax(0,1fr)!important}html .sed-side{position:static!important;max-height:none!important}}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased pb-10">
@@ -39,7 +41,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
         <div class="container mx-auto px-4 py-2 flex justify-between items-center border-b border-slate-100">
             
             <div class="flex items-center gap-3">
-                <img src="https://raw.githubusercontent.com/shakeymedic/wmem/main/emevidence_logo.png" alt="EM Evidence logo" width="44" height="44" style="height:44px;width:44px;flex-shrink:0;object-fit:contain" onerror="this.style.display='none'">
+                <img src="images/emevidence-logo.png" alt="EM Evidence logo" width="44" height="44" style="height:44px;width:44px;flex-shrink:0;object-fit:contain">
                 <div>
                     <h1 class="text-lg md:text-xl font-black text-slate-900 leading-none">Sedation Record</h1>
                     <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Based on RCEM Procedural Sedation in the ED (Aug 2022)</p>
@@ -48,8 +50,8 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
             </div>
 
             <div class="flex items-center gap-2">
-                <p class="hidden lg:flex text-xs text-green-600 font-bold items-center gap-1 mr-2">
-                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Saved
+                <p id="save-status" class="hidden lg:flex text-xs text-green-600 font-bold items-center gap-1 mr-2">
+                    <span id="save-status-dot" class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> <span id="save-status-text">Saved</span>
                 </p>
 
                 <button id="clear-form-button" class="px-3 py-1.5 bg-red-600 text-white hover:bg-red-700 border border-red-800 rounded text-xs font-bold transition shadow-sm flex items-center gap-1 mr-2">
@@ -66,6 +68,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
         </div>
 
         <div class="bg-slate-50/80 backdrop-blur">
+            <p id="save-warning" role="alert" class="hidden bg-red-100 text-red-800 font-bold text-sm px-4 py-2">Not saved: this browser is not keeping the latest changes. Copy or print the record now, before you refresh or close this page.</p>
             <div class="container mx-auto px-4 py-1.5 flex items-center gap-1 overflow-x-auto hide-scrollbar" tabindex="0" role="region" aria-label="Table, scroll sideways to see more">
                 <span class="text-[10px] font-bold uppercase text-slate-400 mr-2 whitespace-nowrap">Jump to:</span>
                 
@@ -89,13 +92,13 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                      <p class="text-xs text-slate-500">Educational aid to support, not replace, clinical judgement.</p>
                 </div>
 
-                <form id="sedation-form" onsubmit="return false;">
+                <form id="sedation-form" autocomplete="off" spellcheck="false">
                     
                     <div class="flex flex-col gap-6">
 
                         <div id="sec-patient" class="section-card border-l-[8px] border-l-blue-600 scroll-mt-32"> 
                             <div class="section-title text-blue-800">1. Patient & Procedure</div>
-                            <p id="storage-note" class="no-print text-xs text-slate-600 mb-3">Kept in this browser tab only and never sent anywhere. It is cleared when you close the tab, so copy or print the record first.</p>
+                            <p id="storage-note" class="no-print text-xs text-slate-600 mb-3">Kept in this browser tab only and never sent anywhere. Copy or print the record, then press Clear Form before you leave a shared computer: a closed tab can be reopened with the record still in it.</p>
                             
                             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                                 <div class="md:col-span-4 bg-yellow-50 p-2 border border-yellow-200 rounded mb-2 flex items-center gap-3">
@@ -120,7 +123,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                 </div>
                                 <div class="md:col-span-1">
                                     <label for="weight">Weight (kg) <span class="text-red-500">*</span></label>
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
                                         <input type="number" id="weight" placeholder="kg" class="font-bold border-slate-400 rounded-md">
                                         <label class="flex items-center gap-1 bg-slate-100 px-2 py-2 rounded border border-slate-400 cursor-pointer h-[42px] mt-[1px] hover:bg-slate-200">
                                             <input type="checkbox" id="weight-estimated" class="w-4 h-4 text-blue-600 rounded border-slate-400">
@@ -229,7 +232,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                                 <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-treatment" type="checkbox" class="rounded border-slate-400"> Need for further treatment / admission</label>
                                                 <label class="flex items-center gap-2 font-medium text-xs text-slate-700"><input id="risk-emergence" type="checkbox" class="rounded border-slate-400"> Emergence reaction / agitation (ketamine ~1 in 6)</label>
                                             </div>
-                                            <p class="text-xs text-slate-600 mt-2">Figures: adults sedated in emergency departments, <a class="underline" href="https://doi.org/10.1111/acem.12875" target="_blank" rel="noopener">Bellolio et al. 2016</a> (9,652 sedations).</p>
+                                            <p class="text-xs text-slate-600 mt-2">Figures: adults sedated in emergency departments, <a class="underline" href="https://doi.org/10.1111/acem.12875" target="_blank" rel="noopener noreferrer">Bellolio et al. 2016</a> (9,652 sedations).</p>
                                         </div>
                                     </div>
                                 </div>
@@ -362,7 +365,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
 
                             <div class="mt-4">
                                 <label>Pre-Sedation Vitals</label>
-                                <div class="grid grid-cols-4 gap-2">
+                                <div class="vitals-grid grid grid-cols-4 gap-2">
                                     <input type="text" id="pre-vital-hr" placeholder="HR" class="text-center font-mono font-bold border-slate-400 rounded-md">
                                     <input type="text" id="pre-vital-bp" placeholder="BP" class="text-center font-mono font-bold border-slate-400 rounded-md">
                                     <input type="text" id="pre-vital-spo2" placeholder="SpO2" class="text-center font-mono font-bold border-slate-400 rounded-md">
@@ -463,7 +466,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                     <button type="button" id="add-obs-button" class="std-btn py-1 text-xs bg-green-50 text-green-700 border-green-200 hover:bg-green-100 no-print">+ Add Obs</button>
                                  </div>
                                  
-                                 <div id="obs-toast" role="alert" class="hidden bg-yellow-100 text-yellow-800 p-2 rounded mb-2 text-xs flex justify-between items-center border border-yellow-300">
+                                 <div id="obs-toast" role="alert" class="no-print hidden bg-yellow-100 text-yellow-800 p-2 rounded mb-2 text-xs flex justify-between items-center border border-yellow-300">
                                     <span>&#9200; <strong>5 minute observations due</strong></span>
                                     <button type="button" id="dismiss-toast-button" class="font-bold underline">OK</button>
                                  </div>
@@ -520,6 +523,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                                         <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="dc-pain" class="rounded text-blue-600 border-slate-400"> Adequate analgesia / minimal nausea</label>
                                         <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="dc-home" class="rounded text-blue-600 border-slate-400"> Appropriate care available at home</label>
                                         <label class="flex items-center gap-2 font-medium cursor-pointer"><input type="checkbox" id="dc-reversal-time" class="rounded text-red-600 border-red-400"> 2 hours elapsed since use of reversal agent</label>
+                                        <p id="reversal-note" role="status" class="no-print hidden text-sm font-bold text-red-700">A reversal agent entry has changed. Check the 2 hour wait again.</p>
                                     </div>
                                     <label class="mt-4 pt-2 border-t border-slate-200 block text-xs font-bold text-slate-500">Post-Discharge Instructions Given</label>
                                     <div class="space-y-1 mt-1 text-sm text-slate-700">
@@ -569,7 +573,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                             </button>
                         </div>
                         <p class="text-xs text-slate-600 mb-2">Rebuilt each time the form changes, so make any edits here last.</p>
-                        <div id="epr-log-output" class="rich-output focus:ring-2 ring-blue-500 ring-offset-2" contenteditable="true">
+                        <div id="epr-log-output" class="rich-output focus:ring-2 ring-blue-500 ring-offset-2" contenteditable="true" spellcheck="false">
                             </div>
                     </div>
 
@@ -591,6 +595,16 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
                 <button id="close-letter-btn" class="px-4 py-2 border rounded hover:bg-slate-100">← Back to Form</button>
                 <button id="print-letter-btn" class="px-4 py-2 bg-blue-600 text-white font-bold rounded hover:bg-blue-700 shadow">🖨️ Print Letter</button>
             </div>
+        </div>
+
+        <div class="no-print bg-yellow-50 border border-yellow-200 rounded p-3 mb-4">
+            <label for="letter-sedation-end">Date and time sedation ended</label>
+            <input type="datetime-local" id="letter-sedation-end" class="border border-slate-400 rounded-md p-2">
+            <p class="text-sm mt-2">The 24 and 48 hour limits in the letter are counted from this time.</p>
+        </div>
+        <div id="letter-draft" role="status" class="hidden bg-red-100 text-red-800 border-l-4 border-red-600 p-3 mb-4 text-sm">
+            <p class="font-bold">DRAFT: do not give this letter to the patient yet.</p>
+            <ul id="letter-draft-reasons" class="list-disc ml-5"></ul>
         </div>
 
         <div class="font-[Inter] leading-snug">
@@ -678,7 +692,7 @@ html input[type="checkbox"]:not(.sr-only):not(.hidden){width:1.5rem;height:1.5re
             <div>
                 <label id="custom-modal-label" for="custom-modal-input" class="block text-sm font-bold text-slate-600 mb-2">Value:</label>
                 <input type="text" id="custom-modal-input" class="w-full rounded-md border-slate-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 p-3 text-lg font-bold">
-                <p id="custom-modal-error" role="alert" class="hidden text-red-700 text-sm font-bold mt-2">Enter the dose as a number, for example 40 or 0.5.</p>
+                <p id="custom-modal-error" role="alert" class="hidden text-red-700 text-sm font-bold mt-2">Enter the dose as a number, for example 40 or 0.5, with no more than 3 decimal places.</p>
                 <div id="custom-modal-unit-row" class="hidden mt-3">
                     <label for="custom-modal-unit">Unit</label>
                     <select id="custom-modal-unit">

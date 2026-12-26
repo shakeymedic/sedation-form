@@ -1,44 +1,48 @@
 // Service worker: lets the app be installed on a phone and keeps working offline.
 // Pages and this site's own files are fetched from the network first, so an online user
 // always gets the latest version; the cached copy is only used when the network fails
-// or takes more than a few seconds. Fonts and libraries from other sites are served
-// from the cache and refreshed in the background.
-const CACHE = 'sedation-form-v1';
-const PRECACHE = [
+// or takes more than a few seconds. Requests to other sites are left alone.
+const CACHE_PREFIX = 'sedation-form-';
+const CACHE = CACHE_PREFIX + 'v2';
+// The form does not work without these: if any fails to load, the install fails, the last
+// working version is kept, and the browser tries again on the next visit.
+const SHELL = [
   "./",
   "index.html",
   "tailwind.bundle.css",
   "fonts/inter.css",
   "style.css",
+  "script.js"
+];
+const OPTIONAL = [
+  "images/emevidence-logo.png",
   "images/Mallampati.jpg",
   "images/upperlipbitetest.png",
-  "script.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png"
 ];
 const NETWORK_TIMEOUT_MS = 4000;
 
+const fresh = (url) => new Request(url, { cache: 'no-cache' });
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => Promise.all(PRECACHE.map((url) =>
-        cache.add(new Request(url, { cache: 'no-cache' })).catch(() => {}))))
+      .then((cache) => cache.addAll(SHELL.map(fresh))
+        .then(() => Promise.all(OPTIONAL.map((url) => cache.add(fresh(url)).catch(() => {})))))
       .then(() => self.skipWaiting())
   );
 });
 
+// Other tools can share this address, so only this form's own old caches are removed.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
-
-function isCacheable(response) {
-  return response && (response.ok || response.type === 'opaque');
-}
 
 function networkFirst(event) {
   const request = event.request;
@@ -68,21 +72,6 @@ function networkFirst(event) {
   });
 }
 
-function staleWhileRevalidate(event) {
-  const request = event.request;
-  return caches.open(CACHE).then((cache) => cache.match(request).then((hit) => {
-    const network = fetch(request).then((response) => {
-      if (isCacheable(response)) cache.put(request, response.clone());
-      return response;
-    });
-    if (hit) {
-      event.waitUntil(network.catch(() => {}));
-      return hit;
-    }
-    return network;
-  }));
-}
-
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -91,10 +80,5 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin) {
     if (/^\/(\.netlify|api|__)\//.test(url.pathname)) return;
     event.respondWith(networkFirst(event));
-    return;
-  }
-  // Other sites: only static files (fonts, stylesheets, scripts, images); never API calls.
-  if (['style', 'font', 'script', 'image'].includes(request.destination)) {
-    event.respondWith(staleWhileRevalidate(event));
   }
 });

@@ -131,6 +131,9 @@ input[type="text"], input[type="number"], input[type="time"], select {
     font-weight: 600;
 }
 
+/* The weight must stay readable: when space is tight the Est box moves to the next line */
+#weight { flex: 1 1 4.5rem; width: auto; min-width: 4.5rem; }
+
 /* Modal */
 #custom-modal-backdrop {
     background-color: rgba(15, 23, 42, 0.6);
@@ -148,6 +151,7 @@ html .text-\[10px\] { font-size: 0.75rem; line-height: 1.15rem; }
 #monitoring-log-body td:nth-child(3) .obs-input { min-width: 5rem; }
 #monitoring-log-body select { min-width: 8rem; }
 .time-input { min-width: 4.8rem; padding: 0.5rem 0.3rem; }
+.by-input { min-width: 6rem; }
 .time-input::-webkit-calendar-picker-indicator { display: none; }
 /* Units must read as written: mg and mcg, not MG and MCG */
 #custom-modal label { text-transform: none; }
@@ -161,6 +165,14 @@ div:has(> .zoom-button.zoomed) { flex-direction: column; }
 div:has(> .zoom-button.zoomed) > div { width: 100%; }
 
 .print-only { display: none; }
+
+/* Small phones: a blood pressure such as 120/80 needs two boxes to a row, not four */
+@media screen and (max-width: 480px) {
+    .vitals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* The logo gives way so that the Print button stays on the screen */
+@media screen and (max-width: 400px) { header img { width: 32px !important; height: 32px !important; } }
+@media screen and (max-width: 359px) { header img { display: none; } }
 
 /* Phones: only the "Jump to" bar stays pinned, so the header does not hide the form */
 @media screen and (max-width: 860px), screen and (max-height: 500px) {
@@ -178,7 +190,8 @@ div:has(> .zoom-button.zoomed) > div { width: 100%; }
     body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .no-print { display: none !important; }
     .print-only { display: block; font-weight: 700; margin: 0.5rem 0; }
-    .print-note { font-weight: 500; white-space: pre-wrap; }
+    .print-note { font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #allergies ~ .print-note { font-weight: 800; color: #b91c1c; }
     .overflow-x-auto { overflow: visible !important; }
     .sed-layout { display: block !important; }
     #monitoring-log-body .obs-input, #monitoring-log-body td:nth-child(3) .obs-input, .time-input { min-width: 0; }
