@@ -1,0 +1,6 @@
+# Repository-only files (review reports, notes, tests) are not part of the site.
+/docs/*  /404.html  404!
+/README.md  /404.html  404!
+/tests/*  /404.html  404!
+/test/*  /404.html  404!
+/.github/*  /404.html  404!
