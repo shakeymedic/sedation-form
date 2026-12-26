@@ -267,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
             log += `ASA Grade: <span style="font-weight:bold">${asa}</span><br>`;
             
             let ci = [];
-            if(isChecked('ci-allergy')) ci.push('Allergy');
+            if(isChecked('ci-allergy')) ci.push('Allergy to planned agent');
             if(isChecked('ci-hemo')) ci.push('Haemodynamic Instability');
             if(isChecked('ci-gcs')) ci.push('Compromised Airway/GCS');
             if(ci.length > 0) log += `<span style="font-weight:bold; color:#b91c1c;">CONTRAINDICATIONS NOTED: ${ci.join(', ')}</span><br>`;
@@ -535,31 +535,38 @@ document.addEventListener('DOMContentLoaded', () => {
         const mg = (perKg, dp = 0) => (perKg * w).toFixed(dp);
         const line = (name, text) => `<p class="mb-1"><strong>${name}:</strong> ${text}</p>`;
         const fentanyl = `up to ${mg(0.5)} mcg IV (0.5 mcg/kg) with other sedatives`;
+        // UK fentanyl SmPC 4.2 (obese patients); lean weight limits from AAGBI/SOBA 2015, Table 2.
+        const obese = '. If obese, this is too high: work it out from estimated lean body weight (rarely over 100 kg in men or 70 kg in women)';
+        // UK midazolam 1 mg/mL SmPC 4.2: lower doses from age 60, or if debilitated or chronically ill.
+        const midazolamReduced = '0.5-1 mg IV over 1-2 min; repeat 0.5-1 mg very slowly, as the peak may be delayed (usual total up to 3.5 mg)';
 
         const lines = elderly ? [
             line('Propofol', '10-20 mg IV, given slowly; repeat 10-20 mg'),
             line('Ketamine (dissociative)', '10-30 mg IV over 30-60 s'),
             line('Midazolam', '0.5 mg IV over 1-2 min; repeat 0.5 mg'),
             line('Ketamine (analgesia, sub-dissociative)', `${mg(0.3)} mg IV (0.3 mg/kg). RCEM gives no separate elderly dose: consider less`),
-            line('Fentanyl', `${fentanyl}. RCEM gives no separate elderly dose and warns of a deeper or longer effect: consider less`)
+            line('Fentanyl', `${fentanyl}. RCEM gives no separate elderly dose and warns of a deeper or longer effect: consider less${obese}`)
         ] : [
             line('Propofol', `${mg(0.5)}-${mg(1)} mg IV (0.5-1 mg/kg); repeat ${mg(0.5)} mg (0.5 mg/kg) every 3-5 min`),
             line('Ketamine (dissociative)', `${mg(1)} mg IV over 30-60 s (1 mg/kg); repeat ${mg(0.25)}-${mg(0.5)} mg (0.25-0.5 mg/kg) every 5-10 min`),
-            line('Midazolam', '1-2 mg IV over 1-2 min (max single dose 2.5 mg); repeat after 2-5 min'),
+            line('Midazolam', age >= 60 ? `${midazolamReduced}. Reduced from age 60` : `1-2 mg IV over 1-2 min (max single dose 2.5 mg); repeat after 2-5 min. If 60 or over, debilitated or chronically ill: ${midazolamReduced}`),
             line('Ketamine (analgesia, sub-dissociative)', `${mg(0.3)} mg IV (0.3 mg/kg)`),
-            line('Fentanyl', `${fentanyl}; may repeat every 2 min`)
+            line('Fentanyl', `${fentanyl}; may repeat every 2 min${obese}`)
         ];
 
         const who = elderly
             ? `Elderly / frail starting doses${isChecked('frail-elderly') ? '' : ' (age over 65)'}`
-            : `Adult starting doses, ${w} kg${val('age') ? '' : '. Age not entered: check they are 16 or over and not elderly or frail'}`;
-        out.innerHTML = `<p class="mb-2"><strong>${who}</strong></p>${lines.join('')}
+            : `Adult starting doses, ${w} kg${val('age') ? '' : '. Age not entered: check they are 16 or over and not elderly or frail. Under 19: NICE CG112 applies'}`;
+        const under19 = age < 19
+            ? '<p class="mb-2"><strong>Age 16 to 18:</strong> NICE CG112 (sedation in under 19s) applies; follow your local pathway. Get specialist advice first if ASA III or above, or any airway or breathing concern. Propofol, or an opioid with ketamine, needs someone trained in delivering anaesthetic agents.</p>'
+            : '';
+        out.innerHTML = `<p class="mb-2"><strong>${who}</strong></p>${under19}${lines.join('')}
             <hr class="my-2 border-blue-200">
             <ul class="list-disc ml-4 space-y-1 text-xs text-slate-700">
                 <li>Titrate to effect and wait for the peak before repeating. Give less if opioids have been given or drugs are combined.</li>
-                <li>Midazolam: use the 1 mg/mL strength only. Picking a high strength by mistake is a Never Event.</li>
-                <li>Ketamine: contraindicated in known or suspected schizophrenia. Caution in cardiovascular disease, active lung disease, raised intracranial pressure risk, globe injury and glaucoma.</li>
-                <li>Propofol: contains soya and egg lecithin. Can cause hypotension and apnoea.</li>
+                <li>Midazolam: use the 1 mg/mL strength only. Picking a high strength by mistake is a Never Event. Contraindicated in severe respiratory failure or acute respiratory depression.</li>
+                <li>Ketamine: contraindicated in known or suspected schizophrenia. UK licence also contraindicates it in severe coronary or myocardial disease, stroke, cerebral trauma, eclampsia or pre-eclampsia, or if a rise in blood pressure would be a serious hazard. Caution in other cardiovascular disease, active lung disease, raised intracranial pressure risk, globe injury and glaucoma.</li>
+                <li>Propofol: contains soya and egg lecithin. UK licence: do not use if hypersensitive to peanut or soya. Can cause hypotension and apnoea.</li>
             </ul>`;
     }
 
