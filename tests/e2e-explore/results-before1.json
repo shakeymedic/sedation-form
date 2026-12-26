@@ -1,0 +1,1577 @@
+[
+ {
+  "size": "phone",
+  "journey": "First visit",
+  "name": "no sideways scrolling of the page",
+  "ok": true,
+  "actual": "390"
+ },
+ {
+  "size": "phone",
+  "journey": "First visit",
+  "name": "no other site contacted",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "First visit",
+  "name": "empty form says nothing it was not told",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "First visit",
+  "name": "clear-form-button can be pressed",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "First visit",
+  "name": "header-print-btn can be pressed",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "First visit",
+  "name": "create-discharge-letter-btn can be pressed",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "First visit",
+  "name": "copy-log-button can be pressed",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "First visit",
+  "name": "buttons are at least 24 px tall",
+  "ok": false,
+  "actual": "[[\"Enlarge the upper lip bite test classes picture\",22],[\"?\",18]]"
+ },
+ {
+  "size": "phone",
+  "journey": "First visit",
+  "name": "the jump bar is not announced as a table",
+  "ok": false,
+  "actual": "Table, scroll sideways to see more"
+ },
+ {
+  "size": "phone",
+  "journey": "First visit",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Jump bar and Back",
+  "name": "#sec-patient title is visible after a jump",
+  "ok": true,
+  "actual": "56.4375"
+ },
+ {
+  "size": "phone",
+  "journey": "Jump bar and Back",
+  "name": "#sec-assessment title is visible after a jump",
+  "ok": true,
+  "actual": "56.4375"
+ },
+ {
+  "size": "phone",
+  "journey": "Jump bar and Back",
+  "name": "#sec-plan title is visible after a jump",
+  "ok": true,
+  "actual": "56.03125"
+ },
+ {
+  "size": "phone",
+  "journey": "Jump bar and Back",
+  "name": "#sec-intra title is visible after a jump",
+  "ok": true,
+  "actual": "56.03125"
+ },
+ {
+  "size": "phone",
+  "journey": "Jump bar and Back",
+  "name": "#sec-outcome title is visible after a jump",
+  "ok": true,
+  "actual": "56.25"
+ },
+ {
+  "size": "phone",
+  "journey": "Jump bar and Back",
+  "name": "Back returns to the previous section",
+  "ok": true,
+  "actual": "http://127.0.0.1:36539/#sec-intra"
+ },
+ {
+  "size": "phone",
+  "journey": "Jump bar and Back",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "dose guide opens",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "ASA III shows the caution",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "no warning when the time out is complete",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "log has \"Shoulder reduction for Anterior dislocation\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "log has \"Total Drugs: Propofol 60 mg, Morphine 2.5 mg\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "log has \"Weight: 80 kg\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "log has \"Capacity: Yes\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "log has \"Consent: Written\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "log has \"ASA Grade: III\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "log has \"HR 90, BP 118/70, SpO2 99%\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "log has \"Outcome: Successful\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "log has \"Disposal: Home\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "log has \"Signed Off By: Dr A\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "everything survives a reload mid-task",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "timer still running after a reload",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "the page prints on white",
+  "ok": false,
+  "actual": "rgb(241, 245, 249)"
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "a complete record gives a letter that is not a draft",
+  "ok": true,
+  "actual": "DRAFT: do not give this letter to the patient yet."
+ },
+ {
+  "size": "phone",
+  "journey": "Full record with normal input",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Letter: jump bar",
+  "name": "\"Jump to\" goes to the section when pressed from the letter",
+  "ok": false,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Letter: jump bar",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Letter: Back button",
+  "name": "Back returns from the letter to the form",
+  "ok": false,
+  "actual": "about:blank"
+ },
+ {
+  "size": "phone",
+  "journey": "Letter: Back button",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Letter: end time typed in the preview",
+  "name": "typed end time is kept after going back to tick the criteria",
+  "ok": false,
+  "actual": "typed 2026-12-26T19:49, now \"\""
+ },
+ {
+  "size": "phone",
+  "journey": "Letter: end time typed in the preview",
+  "name": "typed end time is kept after a reload",
+  "ok": false,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Letter: end time typed in the preview",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Copy to the EPR",
+  "name": "Copy button returns to its label after two presses",
+  "ok": false,
+  "actual": "✅ Copied!"
+ },
+ {
+  "size": "phone",
+  "journey": "Copy to the EPR",
+  "name": "plain text copy keeps line breaks in notes",
+  "ok": true,
+  "actual": "\nSafety Time Out: None Recorded\n\n4. Intra-Procedure Log\nProc Start: --:-- | End: --:-- | Awake: --:--\nNo drugs recorded yet.\n\nCOMPLICATIONS & INTERVENTION:\nLine one\nLine two\n\nNotes: Note one\nNote two\n\n5. Outcome & Discharge\nOutcome: Not recorded\nDisposal: Not recorded\nDischarge Checks: None Checked\n"
+ },
+ {
+  "size": "phone",
+  "journey": "Copy to the EPR",
+  "name": "rich text copy keeps line breaks in notes",
+  "ok": false,
+  "actual": "\"Line one Line two\\n\\nNotes: Note one Note two\""
+ },
+ {
+  "size": "phone",
+  "journey": "Copy to the EPR",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Tapping words beside tick boxes",
+  "name": "pressing the \"ASA Grade\" heading does not mark an emergency",
+  "ok": false,
+  "actual": "ASA Grade: IIE"
+ },
+ {
+  "size": "phone",
+  "journey": "Tapping words beside tick boxes",
+  "name": "pressing \"Emergency (E)\" ticks it",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Tapping words beside tick boxes",
+  "name": "pressing \"RCEM Monitoring Confirmed\" ticks it",
+  "ok": false,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Tapping words beside tick boxes",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "no weight: asked for it",
+  "ok": true,
+  "actual": "alert: Enter weight first"
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "weight \"70\", age \"\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. Enter the age first: doses depend on it (under 16, 16 to 18, 60 and over, over 65)."
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "weight \"70\", age \"8\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. This guide is for adults. For under 16s use your paediatric sedation guideline (RCEM 2022, Appendix 11)."
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "weight \"5\", age \"40\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. Check the weight: this guide covers 30 to 300 kg."
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "weight \"-70\", age \"40\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. Check the weight: this guide covers 30 to 300 kg."
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "weight \"9999\", age \"40\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. Check the weight: this guide covers 30 to 300 kg."
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "weight \"70\", age \"-4\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. Enter the age first: doses depend on it (under 16, 16 to 18, 60 and over, over 65)."
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "dose \"\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "dose \"abc\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "dose \"-5\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "dose \"0\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "dose \"1e3\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "dose \"0.0001\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "dose \"5,5\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "refused doses are not recorded",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "odd characters are kept as typed",
+  "ok": true,
+  "actual": "SUMMARY: <img src=x onerror=alert(1)> \"Ünï\" 患者 😀 & 'quote' for indication not recorded. Outcome Pending. Total Drugs: None Recorded PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: <img src=x onerror=alert(1)> \"Ünï\" 患者 😀 & 'quote' Procedure: <img src=x onerror=alert(1)> \"Ünï\" 患者 😀 & 'quote' Indication: Not recorded S"
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "typed HTML is not run",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "spaces alone count as not recorded in the summary",
+  "ok": false,
+  "actual": "SUMMARY: for . Outcome Pending. Total Drugs: None Recorded PROCEDURAL SEDATION RECORD (26 Dec 2026) --------------------"
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "spaces alone do not report a complication",
+  "ok": false,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "very long text does not widen the page",
+  "ok": true,
+  "actual": "390"
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "a long unbroken word does not widen the letter",
+  "ok": false,
+  "actual": "2385"
+ },
+ {
+  "size": "phone",
+  "journey": "Empty and odd input",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Scroll wheel over a number",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Side panel while scrolling",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Timer, observations and reminders",
+  "name": "an incomplete time out warns before starting",
+  "ok": true,
+  "actual": "confirm: ⚠️ SAFETY WARNING: 'Time Out' checks are not fully completed."
+ },
+ {
+  "size": "phone",
+  "journey": "Timer, observations and reminders",
+  "name": "Cancel leaves the timer stopped",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Timer, observations and reminders",
+  "name": "the 5 minute reminder shows",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Timer, observations and reminders",
+  "name": "adding observations clears the reminder",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Timer, observations and reminders",
+  "name": "the row is T+5m",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Timer, observations and reminders",
+  "name": "observations an hour after the start are labelled about T+60m, also with the timer stopped",
+  "ok": false,
+  "actual": "11:00 labelled T+20m"
+ },
+ {
+  "size": "phone",
+  "journey": "Timer, observations and reminders",
+  "name": "Cancel keeps a row",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Timer, observations and reminders",
+  "name": "OK removes it",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Timer, observations and reminders",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Offline",
+  "name": "the record is still there after an offline reload",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Offline",
+  "name": "doses can be added offline",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Offline",
+  "name": "nothing fails to load offline after one visit",
+  "ok": false,
+  "actual": "/fonts/inter-latin.woff2 net::ERR_FAILED; /sw-register.js net::ERR_FAILED"
+ },
+ {
+  "size": "phone",
+  "journey": "Offline",
+  "name": "pictures show offline",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Offline",
+  "name": "the letter opens offline",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Offline",
+  "name": "works again when back online",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Offline",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Print buttons",
+  "name": "each button prints what is on screen",
+  "ok": true,
+  "actual": "record,record,letter,letter,letter"
+ },
+ {
+  "size": "phone",
+  "journey": "Print buttons",
+  "name": "Back to Form shows the form",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Print buttons",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Dose box",
+  "name": "fits on the screen",
+  "ok": true,
+  "actual": "16,374,305,539"
+ },
+ {
+  "size": "phone",
+  "journey": "Dose box",
+  "name": "Escape records nothing",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Dose box",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Clear Form",
+  "name": "Cancel keeps the record",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Clear Form",
+  "name": "OK empties it",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Clear Form",
+  "name": "nothing is left in storage",
+  "ok": true,
+  "actual": "{}"
+ },
+ {
+  "size": "phone",
+  "journey": "Clear Form",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Guides and pictures",
+  "name": "asa-guide-content opens",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Guides and pictures",
+  "name": "asa-guide-content closes",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Guides and pictures",
+  "name": "complications-guide-content opens",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Guides and pictures",
+  "name": "complications-guide-content closes",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Guides and pictures",
+  "name": "picture 1 enlarges",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Guides and pictures",
+  "name": "picture 2 enlarges",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "Guides and pictures",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "SharePoint copy",
+  "name": "dose guide works",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "SharePoint copy",
+  "name": "record survives a reload",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "SharePoint copy",
+  "name": "no other site contacted",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "phone",
+  "journey": "SharePoint copy",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "First visit",
+  "name": "no sideways scrolling of the page",
+  "ok": true,
+  "actual": "1280"
+ },
+ {
+  "size": "desktop",
+  "journey": "First visit",
+  "name": "no other site contacted",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "First visit",
+  "name": "empty form says nothing it was not told",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "First visit",
+  "name": "clear-form-button can be pressed",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "First visit",
+  "name": "header-print-btn can be pressed",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "First visit",
+  "name": "create-discharge-letter-btn can be pressed",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "First visit",
+  "name": "copy-log-button can be pressed",
+  "ok": false,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "First visit",
+  "name": "buttons are at least 24 px tall",
+  "ok": false,
+  "actual": "[[\"Enlarge the upper lip bite test classes picture\",22],[\"?\",18]]"
+ },
+ {
+  "size": "desktop",
+  "journey": "First visit",
+  "name": "the jump bar is not announced as a table",
+  "ok": false,
+  "actual": "Table, scroll sideways to see more"
+ },
+ {
+  "size": "desktop",
+  "journey": "First visit",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Jump bar and Back",
+  "name": "#sec-patient title is visible after a jump",
+  "ok": true,
+  "actual": "127.8125"
+ },
+ {
+  "size": "desktop",
+  "journey": "Jump bar and Back",
+  "name": "#sec-assessment title is visible after a jump",
+  "ok": true,
+  "actual": "127.8125"
+ },
+ {
+  "size": "desktop",
+  "journey": "Jump bar and Back",
+  "name": "#sec-plan title is visible after a jump",
+  "ok": true,
+  "actual": "128.4375"
+ },
+ {
+  "size": "desktop",
+  "journey": "Jump bar and Back",
+  "name": "#sec-intra title is visible after a jump",
+  "ok": true,
+  "actual": "128.4375"
+ },
+ {
+  "size": "desktop",
+  "journey": "Jump bar and Back",
+  "name": "#sec-outcome title is visible after a jump",
+  "ok": true,
+  "actual": "128.25"
+ },
+ {
+  "size": "desktop",
+  "journey": "Jump bar and Back",
+  "name": "Back returns to the previous section",
+  "ok": true,
+  "actual": "http://127.0.0.1:36539/#sec-intra"
+ },
+ {
+  "size": "desktop",
+  "journey": "Jump bar and Back",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "dose guide opens",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "ASA III shows the caution",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "no warning when the time out is complete",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "log has \"Shoulder reduction for Anterior dislocation\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "log has \"Total Drugs: Propofol 60 mg, Morphine 2.5 mg\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "log has \"Weight: 80 kg\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "log has \"Capacity: Yes\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "log has \"Consent: Written\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "log has \"ASA Grade: III\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "log has \"HR 90, BP 118/70, SpO2 99%\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "log has \"Outcome: Successful\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "log has \"Disposal: Home\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "log has \"Signed Off By: Dr A\"",
+  "ok": true,
+  "actual": "SUMMARY: Shoulder reduction for Anterior dislocation. Successful. Total Drugs: Propofol 60 mg, Morphine 2.5 mg PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: Test Patient (DOB: 01/02/1980) Procedure: Shoulder reduction Indication: Anterior dislocation ✓ Senior in Department Aware Sedationist: Dr A (grade: ST6) Proc. D"
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "everything survives a reload mid-task",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "timer still running after a reload",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "the page prints on white",
+  "ok": false,
+  "actual": "rgb(241, 245, 249)"
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "a complete record gives a letter that is not a draft",
+  "ok": true,
+  "actual": "DRAFT: do not give this letter to the patient yet."
+ },
+ {
+  "size": "desktop",
+  "journey": "Full record with normal input",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Letter: jump bar",
+  "name": "\"Jump to\" goes to the section when pressed from the letter",
+  "ok": false,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Letter: jump bar",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Letter: Back button",
+  "name": "Back returns from the letter to the form",
+  "ok": false,
+  "actual": "about:blank"
+ },
+ {
+  "size": "desktop",
+  "journey": "Letter: Back button",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Letter: end time typed in the preview",
+  "name": "typed end time is kept after going back to tick the criteria",
+  "ok": false,
+  "actual": "typed 2026-12-26T19:50, now \"\""
+ },
+ {
+  "size": "desktop",
+  "journey": "Letter: end time typed in the preview",
+  "name": "typed end time is kept after a reload",
+  "ok": false,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Letter: end time typed in the preview",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Copy to the EPR",
+  "name": "Copy button returns to its label after two presses",
+  "ok": false,
+  "actual": "✅ Copied!"
+ },
+ {
+  "size": "desktop",
+  "journey": "Copy to the EPR",
+  "name": "plain text copy keeps line breaks in notes",
+  "ok": true,
+  "actual": "\nSafety Time Out: None Recorded\n\n4. Intra-Procedure Log\nProc Start: --:-- | End: --:-- | Awake: --:--\nNo drugs recorded yet.\n\nCOMPLICATIONS & INTERVENTION:\nLine one\nLine two\n\nNotes: Note one\nNote two\n\n5. Outcome & Discharge\nOutcome: Not recorded\nDisposal: Not recorded\nDischarge Checks: None Checked\n"
+ },
+ {
+  "size": "desktop",
+  "journey": "Copy to the EPR",
+  "name": "rich text copy keeps line breaks in notes",
+  "ok": false,
+  "actual": "\"Line one Line two\\n\\nNotes: Note one Note two\""
+ },
+ {
+  "size": "desktop",
+  "journey": "Copy to the EPR",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Tapping words beside tick boxes",
+  "name": "pressing the \"ASA Grade\" heading does not mark an emergency",
+  "ok": false,
+  "actual": "ASA Grade: IIE"
+ },
+ {
+  "size": "desktop",
+  "journey": "Tapping words beside tick boxes",
+  "name": "pressing \"Emergency (E)\" ticks it",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Tapping words beside tick boxes",
+  "name": "pressing \"RCEM Monitoring Confirmed\" ticks it",
+  "ok": false,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Tapping words beside tick boxes",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "no weight: asked for it",
+  "ok": true,
+  "actual": "alert: Enter weight first"
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "weight \"70\", age \"\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. Enter the age first: doses depend on it (under 16, 16 to 18, 60 and over, over 65)."
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "weight \"70\", age \"8\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. This guide is for adults. For under 16s use your paediatric sedation guideline (RCEM 2022, Appendix 11)."
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "weight \"5\", age \"40\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. Check the weight: this guide covers 30 to 300 kg."
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "weight \"-70\", age \"40\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. Check the weight: this guide covers 30 to 300 kg."
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "weight \"9999\", age \"40\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. Check the weight: this guide covers 30 to 300 kg."
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "weight \"70\", age \"-4\" gives no doses",
+  "ok": true,
+  "actual": "No doses shown. Enter the age first: doses depend on it (under 16, 16 to 18, 60 and over, over 65)."
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "dose \"\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "dose \"abc\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "dose \"-5\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "dose \"0\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "dose \"1e3\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "dose \"0.0001\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "dose \"5,5\" is refused",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "refused doses are not recorded",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "odd characters are kept as typed",
+  "ok": true,
+  "actual": "SUMMARY: <img src=x onerror=alert(1)> \"Ünï\" 患者 😀 & 'quote' for indication not recorded. Outcome Pending. Total Drugs: None Recorded PROCEDURAL SEDATION RECORD (26 Dec 2026) ---------------------------------------------------------- 1. Staff & Patient Patient: <img src=x onerror=alert(1)> \"Ünï\" 患者 😀 & 'quote' Procedure: <img src=x onerror=alert(1)> \"Ünï\" 患者 😀 & 'quote' Indication: Not recorded S"
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "typed HTML is not run",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "spaces alone count as not recorded in the summary",
+  "ok": false,
+  "actual": "SUMMARY: for . Outcome Pending. Total Drugs: None Recorded PROCEDURAL SEDATION RECORD (26 Dec 2026) --------------------"
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "spaces alone do not report a complication",
+  "ok": false,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "very long text does not widen the page",
+  "ok": true,
+  "actual": "1280"
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "a long unbroken word does not widen the letter",
+  "ok": false,
+  "actual": "2641"
+ },
+ {
+  "size": "desktop",
+  "journey": "Empty and odd input",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Scroll wheel over a number",
+  "name": "scrolling does not change the weight",
+  "ok": false,
+  "actual": "69"
+ },
+ {
+  "size": "desktop",
+  "journey": "Scroll wheel over a number",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Side panel while scrolling",
+  "name": "the log panel is not hidden behind the header",
+  "ok": false,
+  "actual": "header ends at 122.8125, panel starts at 80"
+ },
+ {
+  "size": "desktop",
+  "journey": "Side panel while scrolling",
+  "name": "Copy can be pressed while scrolled down",
+  "ok": false,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Side panel while scrolling",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Timer, observations and reminders",
+  "name": "an incomplete time out warns before starting",
+  "ok": true,
+  "actual": "confirm: ⚠️ SAFETY WARNING: 'Time Out' checks are not fully completed."
+ },
+ {
+  "size": "desktop",
+  "journey": "Timer, observations and reminders",
+  "name": "Cancel leaves the timer stopped",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Timer, observations and reminders",
+  "name": "the 5 minute reminder shows",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Timer, observations and reminders",
+  "name": "adding observations clears the reminder",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Timer, observations and reminders",
+  "name": "the row is T+5m",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Timer, observations and reminders",
+  "name": "observations an hour after the start are labelled about T+60m, also with the timer stopped",
+  "ok": false,
+  "actual": "11:00 labelled T+20m"
+ },
+ {
+  "size": "desktop",
+  "journey": "Timer, observations and reminders",
+  "name": "Cancel keeps a row",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Timer, observations and reminders",
+  "name": "OK removes it",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Timer, observations and reminders",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Offline",
+  "name": "the record is still there after an offline reload",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Offline",
+  "name": "doses can be added offline",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Offline",
+  "name": "nothing fails to load offline after one visit",
+  "ok": false,
+  "actual": "/fonts/inter-latin.woff2 net::ERR_FAILED; /sw-register.js net::ERR_FAILED"
+ },
+ {
+  "size": "desktop",
+  "journey": "Offline",
+  "name": "pictures show offline",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Offline",
+  "name": "the letter opens offline",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Offline",
+  "name": "works again when back online",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Offline",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Print buttons",
+  "name": "each button prints what is on screen",
+  "ok": true,
+  "actual": "record,record,letter,letter,letter"
+ },
+ {
+  "size": "desktop",
+  "journey": "Print buttons",
+  "name": "Back to Form shows the form",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Print buttons",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Dose box",
+  "name": "fits on the screen",
+  "ok": true,
+  "actual": "448,832,283,517"
+ },
+ {
+  "size": "desktop",
+  "journey": "Dose box",
+  "name": "Escape records nothing",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Dose box",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Clear Form",
+  "name": "Cancel keeps the record",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Clear Form",
+  "name": "OK empties it",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Clear Form",
+  "name": "nothing is left in storage",
+  "ok": true,
+  "actual": "{}"
+ },
+ {
+  "size": "desktop",
+  "journey": "Clear Form",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Guides and pictures",
+  "name": "asa-guide-content opens",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Guides and pictures",
+  "name": "asa-guide-content closes",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Guides and pictures",
+  "name": "complications-guide-content opens",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Guides and pictures",
+  "name": "complications-guide-content closes",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Guides and pictures",
+  "name": "picture 1 enlarges",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Guides and pictures",
+  "name": "picture 2 enlarges",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "Guides and pictures",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "SharePoint copy",
+  "name": "dose guide works",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "SharePoint copy",
+  "name": "record survives a reload",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "SharePoint copy",
+  "name": "no other site contacted",
+  "ok": true,
+  "actual": ""
+ },
+ {
+  "size": "desktop",
+  "journey": "SharePoint copy",
+  "name": "no console errors or failed requests",
+  "ok": true,
+  "actual": ""
+ }
+]

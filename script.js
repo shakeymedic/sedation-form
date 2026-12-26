@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let drugs = [];        // { time, at, made, name, dose, unit, by }
     let observations = []; // { label, zero, time, at, made, hr, bp, spo2, rr, etco2, score }
     const eventTimes = { 'procedure-start': null, 'procedure-end': null, 'patient-awake': null }; // ms
+    let letterEnd = '';           // sedation end typed in the letter, used until Proc End is pressed again
     let recordStart = null;       // when the record was begun: its date must not move at midnight
     let timerFirstStarted = null; // T+0 for observations entered before the timer
     let obsMarkDone = 0;          // last 5 minute mark that was charted or dismissed
@@ -66,6 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const NOT_RECORDED = 'Not recorded';
     const rec = (id) => esc(val(id).trim()) || NOT_RECORDED;
+    // Line breaks are written as <br>, or notes pasted into the EPR would run together.
+    const notes = (id) => esc(val(id).trim()).replace(/\n/g, '<br>');
 
     // --- Persistence (Auto-Save) Logic ---
     function showSaved(ok) {
@@ -93,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             _storage.setItem(STORAGE_KEY, JSON.stringify({
                 fields, drugs, observations, eventTimes, secondsElapsed, timerStartTime,
-                recordStart, timerFirstStarted, obsMarkDone,
+                recordStart, timerFirstStarted, obsMarkDone, letterEnd,
                 timerRunning: !!sedationInterval,
                 dosesShown: !$('dose-output').classList.contains('hidden')
             }));
@@ -134,6 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const saved = data.eventTimes?.[key];
                     eventTimes[key] = Number.isFinite(saved) ? saved : saved ? fullTime(saved, Date.now()) : null;
                 });
+                letterEnd = String(data.letterEnd || '');
                 secondsElapsed = Number(data.secondsElapsed) || 0;
                 obsMarkDone = Number.isFinite(data.obsMarkDone) ? data.obsMarkDone : fiveMinuteMark();
                 if (data.dosesShown) showDoses();
@@ -219,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const drugsSummary = [...drugTotals.values()].map(d => `${esc(d.name)} ${d.total} ${esc(d.unit)}`).join(', ') || "None Recorded";
 
             log += `<span style="font-weight:bold; font-size:1.1em; color:#1e293b;">SUMMARY:</span> `;
-            log += `${esc(val('procedure')) || 'Procedure not recorded'} for ${esc(val('indication')) || 'indication not recorded'}. `;
+            log += `${esc(val('procedure').trim()) || 'Procedure not recorded'} for ${esc(val('indication').trim()) || 'indication not recorded'}. `;
             log += `<span style="font-weight:bold">${findCheckedRadio('outcome-proc') || 'Outcome Pending'}</span>. `;
             log += `Total Drugs: <span style="font-weight:bold">${drugsSummary}</span><br><br>`;
             
@@ -227,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
             log += `----------------------------------------------------------<br>`;
             
             log += `<span style="font-weight:bold">1. Staff & Patient</span><br>`;
-            if(val('patient-name')) log += `Patient: <span style="font-weight:bold">${esc(val('patient-name'))}</span>${val('patient-dob') ? ` (DOB: ${esc(val('patient-dob'))})` : ''}<br>`;
+            if(val('patient-name').trim()) log += `Patient: <span style="font-weight:bold">${esc(val('patient-name'))}</span>${val('patient-dob').trim() ? ` (DOB: ${esc(val('patient-dob'))})` : ''}<br>`;
             log += `Procedure: <span style="font-weight:bold">${rec('procedure')}</span><br>`;
             log += `Indication: ${rec('indication')}<br>`;
             
@@ -339,11 +343,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             
             // Complications Section
-            if(val('complications-notes')) {
-                log += `<br><span style="font-weight:bold; color:#b91c1c;">COMPLICATIONS & INTERVENTION:</span><br>${esc(val('complications-notes'))}<br>`;
+            if(notes('complications-notes')) {
+                log += `<br><span style="font-weight:bold; color:#b91c1c;">COMPLICATIONS & INTERVENTION:</span><br>${notes('complications-notes')}<br>`;
             }
 
-            if(val('general-notes')) log += `<br><span style="font-weight:bold">Notes:</span> ${esc(val('general-notes'))}<br>`;
+            if(notes('general-notes')) log += `<br><span style="font-weight:bold">Notes:</span> ${notes('general-notes')}<br>`;
             log += `<br>`;
 
             log += `<span style="font-weight:bold">5. Outcome & Discharge</span><br>`;
@@ -411,15 +415,15 @@ document.addEventListener('DOMContentLoaded', () => {
         limit(24, 'letter-time-end', 'letter-date-end');
         limit(48, 'letter-drive-time-end', 'letter-drive-date-end');
     }
-    $('letter-sedation-end').addEventListener('input', fillLetterTimes);
+    $('letter-sedation-end').addEventListener('input', (e) => { letterEnd = e.target.value; fillLetterTimes(); saveState(); });
 
     const showDischargeLetter = () => {
         const now = new Date();
         const nowStr = now.toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
         $('letter-date').textContent = nowStr;
-        $('letter-patient-name').textContent = val('patient-name') || '______________________';
-        if ($('letter-dob')) $('letter-dob').textContent = val('patient-dob') || '______________________';
-        $('letter-procedure').textContent = val('procedure') || '[Procedure not recorded]';
+        $('letter-patient-name').textContent = val('patient-name').trim() || '______________________';
+        if ($('letter-dob')) $('letter-dob').textContent = val('patient-dob').trim() || '______________________';
+        $('letter-procedure').textContent = val('procedure').trim() || '[Procedure not recorded]';
 
         const drugsArray = [...new Set(drugs.map(d => d.name))];
         const drugsString = drugsArray.length > 0 ? drugsArray.join(' & ') : '[Medication not recorded]';
@@ -452,8 +456,13 @@ document.addEventListener('DOMContentLoaded', () => {
         addEffect("If your cannula site (where the needle was) becomes red, hot, or swollen, please seek medical advice.");
 
         const end = eventTimes['procedure-end'];
-        $('letter-sedation-end').value = end ? new Date(end - new Date(end).getTimezoneOffset() * MINUTE).toISOString().slice(0, 16) : '';
+        $('letter-sedation-end').value = letterEnd || (end ? new Date(end - new Date(end).getTimezoneOffset() * MINUTE).toISOString().slice(0, 16) : '');
         fillLetterTimes();
+
+        // The letter has its own place in the browser history, so that Back closes it. The place is
+        // used again if the letter was closed another way.
+        if (history.state && 'letter' in history.state) history.replaceState({ letter: true }, '');
+        else history.pushState({ letter: true }, '');
 
         // Whatever is on screen is what prints, whichever print button or menu is used.
         document.body.classList.add('printing-letter');
@@ -471,6 +480,9 @@ document.addEventListener('DOMContentLoaded', () => {
         $('main-app-container').classList.remove('hidden');
         window.scrollTo(0, 0);
     };
+    window.addEventListener('popstate', () => { if (letterVisible()) closeLetter(); });
+    // The sections are hidden behind the letter, so it closes before the page jumps to one.
+    document.querySelectorAll('.nav-pill').forEach(link => link.addEventListener('click', () => { if (letterVisible()) closeLetter(); }));
     const printLetter = () => window.print();
 
     $('close-letter-btn').onclick = closeLetter;
@@ -497,7 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
             t.style.height = 'auto';
             if (t.scrollHeight) t.style.height = (t.scrollHeight + 4) + 'px';
         });
-        document.querySelectorAll('.print-note').forEach(copy => { copy.textContent = val(copy.dataset.for) || NOT_RECORDED; });
+        document.querySelectorAll('.print-note').forEach(copy => { copy.textContent = val(copy.dataset.for).trim() || NOT_RECORDED; });
     }
 
     window.addEventListener('beforeunload', (e) => {
@@ -671,6 +683,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const at = thisMinute();
             if (eventTimes[key] && !confirm(`${stamp(eventTimes[key])} is already recorded. Change it to ${stamp(at)}?`)) return;
             eventTimes[key] = at;
+            if (key === 'procedure-end') letterEnd = '';
             showEventTimes();
             saveState();
         };
@@ -901,6 +914,9 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('input', () => { fitTextareas(); saveState(); });
     form.addEventListener('change', saveState);
     
+    // Scrolling the page must not change a number: browsers step a number box that has the focus.
+    form.addEventListener('wheel', (e) => { if (e.target.type === 'number') e.target.blur(); }, { passive: true });
+
     // Enter in a text box must never press a button elsewhere in the form.
     form.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
@@ -910,6 +926,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.zoom-button').forEach(btn => {
         btn.onclick = () => btn.setAttribute('aria-expanded', String(btn.classList.toggle('zoomed')));
     });
+
+    // The log panel sits just below the header, whose height changes with the "not saved" warning.
+    const header = document.querySelector('header');
+    new ResizeObserver(() => document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px')).observe(header);
 
     showSaved(storageWorks);
     if (!storageWorks) $('storage-note').textContent = 'This page cannot save here: do not refresh or close it until you have copied or printed the record.';
@@ -921,6 +941,8 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
         });
+        const copyLabel = $('copy-log-button').innerText;
+        let copyTimer;
         $('copy-log-button').onclick = async () => {
             try {
                 const el = $('epr-log-output');
@@ -929,12 +951,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 await navigator.clipboard.write([new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })]);
                 unsavedWork = false;
                 const btn = $('copy-log-button');
-                const orig = btn.innerText;
                 btn.innerText = '✅ Copied!';
                 btn.classList.add('bg-green-600', 'hover:bg-green-700');
                 btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
-                setTimeout(() => {
-                    btn.innerText = orig;
+                clearTimeout(copyTimer);
+                copyTimer = setTimeout(() => {
+                    btn.innerText = copyLabel;
                     btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
                     btn.classList.remove('bg-green-600', 'hover:bg-green-700');
                 }, 2000);
