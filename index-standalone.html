@@ -1787,8 +1787,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('add-obs-button').onclick = addObsRow;
 
+    // T+ counts real minutes since the timer was FIRST started, so it stays right after the timer is stopped or restarted.
     function addObsRow() {
-        const minutes = secondsElapsed > 0 || sedationInterval ? Math.floor(secondsElapsed / 60) : null;
+        const minutes = timerFirstStarted ? Math.max(0, Math.floor((Date.now() - timerFirstStarted) / MINUTE)) : null;
         const at = thisMinute();
         observations.push({ label: minutes === null ? 'Pre' : `T+${minutes}m`, zero: minutes === null ? null : at - minutes * MINUTE, time: clock(at), at, made: at, hr: '', bp: '', spo2: '', rr: '', etco2: '', score: '' });
         obsDone();

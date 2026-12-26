@@ -177,6 +177,26 @@ for (const file of ['index.html', 'index-standalone.html']) {
         assert.match(await log(p), /15:35 \(T\+5m\)/);
     });
 
+    test(`${file}: T+ counts from the first timer start after the timer is stopped and restarted`, async () => {
+        const p = await open(file);
+        await at(p, '2026-12-25T15:30:00');
+        await p.click('#sedation-timer-button');
+        await at(p, '2026-12-25T15:35:00');
+        await p.waitForFunction(() => document.querySelector('#timer-display').textContent === '00:05:00');
+        await p.click('#sedation-timer-button');
+        await at(p, '2026-12-25T15:50:00');
+        await p.click('#add-obs-button');
+        const row = p.locator('#monitoring-log-body tr').nth(1);
+        await row.locator('input[aria-label^="Heart rate"]').fill('72');
+        assert.match(await log(p), /15:50 \(T\+20m\)/);
+        await p.click('#sedation-timer-button');
+        await at(p, '2026-12-25T15:55:00');
+        await p.click('#add-obs-button');
+        const row2 = p.locator('#monitoring-log-body tr').nth(2);
+        await row2.locator('input[aria-label^="Heart rate"]').fill('70');
+        assert.match(await log(p), /15:55 \(T\+25m\)/);
+    });
+
     test(`${file}: B08 an observation reminder survives a refresh until it is dealt with`, async () => {
         const p = await open(file);
         await at(p, '2026-12-25T15:30:00');
