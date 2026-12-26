@@ -15,6 +15,9 @@ const SHELL = [
   "script.js"
 ];
 const OPTIONAL = [
+  "sw-register.js",
+  "fonts/inter-latin.woff2",
+  "fonts/inter-latin-ext.woff2",
   "images/emevidence-logo.png",
   "images/Mallampati.jpg",
   "images/upperlipbitetest.png",

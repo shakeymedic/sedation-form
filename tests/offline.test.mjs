@@ -72,3 +72,17 @@ test('B06: a missing picture does not stop the form working offline', async (t) 
     await s.page.goto(s.url);
     assert.ok(await installed(s.page));
 });
+
+test('E12: after one visit every file the page asks for is there offline', async (t) => {
+    const s = await site(t);
+    await s.page.goto(s.url);
+    assert.ok(await installed(s.page));
+    const cdp = await s.ctx.newCDPSession(s.page);
+    await cdp.send('Network.clearBrowserCache'); // so that only the form's own copy is used
+    const failed = [];
+    s.page.on('requestfailed', (r) => failed.push(new URL(r.url()).pathname));
+    s.stop();
+    await s.page.reload();
+    await s.page.evaluate(() => document.fonts.ready);
+    assert.deepEqual(failed, []);
+});

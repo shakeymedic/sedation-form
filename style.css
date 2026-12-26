@@ -113,7 +113,7 @@ input:focus, textarea:focus, select:focus { border-color: #2563eb; ring: 2px; bo
     margin-top: 1rem;
 }
 
-label {
+label, :where(.label) {
     display: block;
     font-size: 0.75rem;
     font-weight: 800;
@@ -156,6 +156,10 @@ html .text-\[10px\] { font-size: 0.75rem; line-height: 1.15rem; }
 /* Units must read as written: mg and mcg, not MG and MCG */
 #custom-modal label { text-transform: none; }
 .row-remove { min-width: 2rem; min-height: 2rem; }
+#asa-guide-button, .zoom-button { min-width: 1.5rem; min-height: 1.5rem; }
+
+/* A long typed word wraps instead of making the letter wider than the screen or paper */
+#letter-patient-name, #letter-dob, #letter-procedure, #letter-drugs-given, #letter-draft-reasons { overflow-wrap: anywhere; }
 
 /* Airway pictures: tap to enlarge */
 .zoom-button { flex-shrink: 0; width: 4rem; border: 1px solid #cbd5e1; border-radius: 0.25rem; background: white; cursor: zoom-in; }
@@ -187,7 +191,7 @@ div:has(> .zoom-button.zoomed) > div { width: 100%; }
 /* --- PRINT STYLES --- */
 @media print {
     @page { margin: 0.5cm; size: A4 portrait; }
-    body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .no-print { display: none !important; }
     .print-only { display: block; font-weight: 700; margin: 0.5rem 0; }
     .print-note { font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
