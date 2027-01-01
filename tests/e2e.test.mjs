@@ -27,7 +27,7 @@ async function open(file, size) {
 for (const file of ['index.html', 'index-standalone.html']) {
     test(`${file}: E01 scrolling with the wheel never changes a typed number`, async () => {
         const p = await open(file, DESKTOP);
-        for (const id of ['age', 'weight', 'dose-height']) {
+        for (const id of ['age', 'weight']) {
             await p.fill('#' + id, '70');
             await p.hover('#' + id);
             await p.mouse.wheel(0, 200);
