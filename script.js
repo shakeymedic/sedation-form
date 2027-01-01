@@ -528,68 +528,32 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     
     // --- Dose guide: starting doses from RCEM Procedural Sedation in the ED (Aug 2022), Appendix 10 ---
+    // Educational aid: the guide shows doses per kg (or fixed adult doses) only. It does not work out a
+    // total for the patient from the weight, age or BMI entered, because a patient-specific dose
+    // calculation is likely to make software a medical device under MHRA guidance (v1.10g).
     function showDoses() {
-        const w = parseFloat(val('weight'));
-        const age = parseFloat(val('age'));
         const out = $('dose-output');
         out.classList.remove('hidden');
-
-        if (!(age > 0)) {
-            out.innerHTML = '<strong>No doses shown.</strong> Enter the age first: doses depend on it (under 16, 16 to 18, 60 and over, over 65).';
-            return;
-        }
-        if (age < 16) {
-            out.innerHTML = '<strong>No doses shown.</strong> This guide is for adults. For under 16s use your paediatric sedation guideline (RCEM 2022, Appendix 11).';
-            return;
-        }
-        if (!(w >= 30 && w <= 300)) {
-            out.innerHTML = '<strong>No doses shown.</strong> Check the weight: this guide covers 30 to 300 kg.';
-            return;
-        }
-
-        const elderly = isChecked('frail-elderly') || age > 65;
-        const mg = (perKg, dp = 0) => (perKg * w).toFixed(dp);
         const line = (name, text) => `<p class="mb-1"><strong>${name}:</strong> ${text}</p>`;
-        // UK fentanyl SmPC 4.2: obese patients are dosed on estimated lean body mass.
-        // Lean body weight: Janmahasatian formula, as given in AAGBI/SOBA 2015 (Anaesthesia 70:859).
-        let fentanyl = `up to ${mg(0.5)} mcg IV (0.5 mcg/kg) with other sedatives`;
-        let obese = '. If BMI is over 35, tick BMI &gt;35 under Airway and enter height and sex to dose on lean weight';
-        if (isChecked('airway-bmi')) {
-            const h = parseFloat(val('dose-height')), sex = val('dose-sex');
-            if (h >= 120 && h <= 230 && (sex === 'M' || sex === 'F')) {
-                const bmi = w / ((h / 100) ** 2);
-                const lbw = sex === 'M' ? 9270 * w / (6680 + 216 * bmi) : 9270 * w / (8780 + 244 * bmi);
-                fentanyl = `up to ${(0.5 * lbw).toFixed(0)} mcg IV (0.5 mcg/kg of estimated lean body weight, ${lbw.toFixed(0)} kg; BMI ${bmi.toFixed(0)}) with other sedatives`;
-                obese = '';
-            } else {
-                fentanyl = 'BMI &gt;35 ticked: enter height (120 to 230 cm) and sex in the dose guide to work out lean body weight. Do not dose on total body weight';
-                obese = '';
-            }
-        }
         // UK midazolam 1 mg/mL SmPC 4.2: lower doses from age 60, or if debilitated or chronically ill.
         const midazolamReduced = '0.5-1 mg IV over 1-2 min; repeat 0.5-1 mg very slowly, as the peak may be delayed (usual total up to 3.5 mg)';
-
-        const lines = elderly ? [
-            line('Propofol', '10-20 mg IV, given slowly; repeat 10-20 mg'),
-            line('Ketamine (dissociative)', '10-30 mg IV over 30-60 s'),
-            line('Midazolam', '0.5 mg IV over 1-2 min; repeat 0.5 mg'),
-            line('Ketamine (analgesia, sub-dissociative)', `${mg(0.3)} mg IV (0.3 mg/kg). RCEM gives no separate elderly dose: consider less`),
-            line('Fentanyl', `${fentanyl}. RCEM gives no separate elderly dose and warns of a deeper or longer effect: consider less${obese}`)
-        ] : [
-            line('Propofol', `${mg(0.5)}-${mg(1)} mg IV (0.5-1 mg/kg); repeat ${mg(0.5)} mg (0.5 mg/kg) every 3-5 min`),
-            line('Ketamine (dissociative)', `${mg(1)} mg IV over 30-60 s (1 mg/kg); repeat ${mg(0.25)}-${mg(0.5)} mg (0.25-0.5 mg/kg) every 5-10 min`),
-            line('Midazolam', age >= 60 ? `${midazolamReduced}. Reduced from age 60` : `1-2 mg IV over 1-2 min (max single dose 2.5 mg); repeat after 2-5 min. If 60 or over, debilitated or chronically ill: ${midazolamReduced}`),
-            line('Ketamine (analgesia, sub-dissociative)', `${mg(0.3)} mg IV (0.3 mg/kg)`),
-            line('Fentanyl', `${fentanyl}; may repeat every 2 min${obese}`)
-        ];
-
-        const who = elderly
-            ? `Elderly / frail starting doses${isChecked('frail-elderly') ? '' : ' (age over 65)'}`
-            : `Adult starting doses, ${w} kg`;
-        const under19 = age < 19
-            ? '<p class="mb-2"><strong>Age 16 to 18:</strong> NICE CG112 (sedation in under 19s) applies; follow your local pathway. Get specialist advice first if ASA III or above, or any airway or breathing concern. Propofol, or an opioid with ketamine, needs someone trained in delivering anaesthetic agents.</p>'
-            : '';
-        out.innerHTML = `<p class="mb-2"><strong>${who}</strong></p>${under19}${lines.join('')}
+        // UK fentanyl SmPC 4.2: obese patients are dosed on estimated lean body mass.
+        const fentanylObese = 'If BMI is over 35, dose on estimated lean body weight, not total body weight (UK fentanyl SmPC)';
+        out.innerHTML = `<p class="mb-2"><strong>Adult starting doses, per kg: work out and check the total yourself.</strong> This guide does not calculate doses for the patient.</p>
+            <p class="mb-2"><strong>Under 16:</strong> use your paediatric sedation guideline (RCEM 2022, Appendix 11).</p>
+            <p class="mb-2"><strong>Age 16 to 18:</strong> NICE CG112 (sedation in under 19s) applies; follow your local pathway. Get specialist advice first if ASA III or above, or any airway or breathing concern. Propofol, or an opioid with ketamine, needs someone trained in delivering anaesthetic agents.</p>
+            <p class="mb-1 mt-2"><strong>Adults up to 65</strong></p>
+            ${line('Propofol', '0.5-1 mg/kg IV; repeat 0.5 mg/kg every 3-5 min')}
+            ${line('Ketamine (dissociative)', '1 mg/kg IV over 30-60 s; repeat 0.25-0.5 mg/kg every 5-10 min')}
+            ${line('Midazolam', `1-2 mg IV over 1-2 min (max single dose 2.5 mg); repeat after 2-5 min. If 60 or over, debilitated or chronically ill: ${midazolamReduced}`)}
+            ${line('Ketamine (analgesia, sub-dissociative)', '0.3 mg/kg IV')}
+            ${line('Fentanyl', `up to 0.5 mcg/kg IV with other sedatives; may repeat every 2 min. ${fentanylObese}`)}
+            <p class="mb-1 mt-2"><strong>Elderly (over 65) or frail</strong></p>
+            ${line('Propofol', '10-20 mg IV, given slowly; repeat 10-20 mg')}
+            ${line('Ketamine (dissociative)', '10-30 mg IV over 30-60 s')}
+            ${line('Midazolam', '0.5 mg IV over 1-2 min; repeat 0.5 mg')}
+            ${line('Ketamine (analgesia, sub-dissociative)', '0.3 mg/kg IV. RCEM gives no separate elderly dose: consider less')}
+            ${line('Fentanyl', `up to 0.5 mcg/kg IV. RCEM gives no separate elderly dose and warns of a deeper or longer effect: consider less. ${fentanylObese}`)}
             <hr class="my-2 border-blue-200">
             <ul class="list-disc ml-4 space-y-1 text-xs text-slate-700">
                 <li>Titrate to effect and wait for the peak before repeating. Give less if opioids have been given or drugs are combined.</li>
@@ -600,14 +564,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     $('calculate-doses-button').onclick = () => {
-        if (!parseFloat(val('weight'))) return alert("Enter weight first");
-        showDoses();
+        const out = $('dose-output');
+        if (out.classList.contains('hidden')) showDoses();
+        else out.classList.add('hidden');
         saveState();
     };
-    // Doses on screen always match the weight, age and frailty entered.
-    ['weight', 'age', 'frail-elderly', 'airway-bmi', 'dose-height', 'dose-sex'].forEach(id => $(id).addEventListener('input', () => {
-        if (!$('dose-output').classList.contains('hidden')) showDoses();
-    }));
 
     const toggle = (btnId, contentId) => {
         const btn = $(btnId);
